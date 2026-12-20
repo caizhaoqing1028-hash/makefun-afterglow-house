@@ -332,7 +332,7 @@ function stageShot(name) {
     // the cot while the parlour's paint dies behind you. The Unlit takes the faded doorway.
     const walk = [
       [3.6, 10.6, -0.3, 0.1], [4.2, 9.2, 0.25, 0.0], [5.0, 8.2, -1.2, 0.2], [5.2, 7.8, -1.75, 0.35],
-      [5.1, 7.2, -1.3, 0.1], [5.0, 6.6, -0.4, 0.05], [5.0, 5.4, 0.2, 0.3], [4.0, 3.9, 0.6, 0.3], [3.0, 2.8, 0.9, 0.2], [2.1, 2.0, -1.6, 0.8],
+      [5.1, 7.2, -1.3, 0.1], [5.0, 6.6, -0.4, 0.05], [5.0, 5.4, 0.2, 0.3], [4.0, 3.9, 0.6, 0.3], [3.5, 3.2, -1.6, 0.8],
     ];
     controls.placeAt(walk[0][0], walk[0][1], walk[0][2], walk[0][3]);
     for (let w = 1; w < walk.length; w += 1) {
@@ -346,22 +346,25 @@ function stageShot(name) {
         step(1 / 30);
       }
     }
-    const sweep = [[-1.6, 0.85], [-2.05, 0.9], [-2.45, 0.7], [-1.75, 0.25]];
+    // Light the stars and the walls, then sweep from the doorway back to the cot, so the paint
+    // is freshest by the cot and dies away toward the door.
+    const sweep = [[-1.7, 0.85], [-2.2, 0.8], [-2.6, 0.35], [-2.35, 0.05], [-2.05, -0.05], [-1.75, -0.12], [-1.6, -0.2]];
     for (const [yaw, pitch] of sweep) {
       controls.yaw = yaw;
       controls.pitch = pitch;
-      for (let i = 0; i < 18; i += 1) step(1 / 30);
+      for (let i = 0; i < 16; i += 1) step(1 / 30);
     }
-    controls.yaw = -2.0;
-    controls.pitch = -0.12;
-    for (let i = 0; i < 45; i += 1) step(1 / 30);
+    for (let i = 0; i < 30; i += 1) step(1 / 30);
+    // Then a turn of the head toward the door: the torch, still swinging, has not caught up.
+    controls.yaw = -2.09;
+    controls.pitch = -0.16;
     // It leans out past the doorway's east jamb, its hand on the frame, a step behind the wall.
     const jamb = { x: 5.55, z: 6.0 };
-    const to = { x: jamb.x - 2.1, z: jamb.z - 2.0 };
+    const to = { x: jamb.x - controls.position.x, z: jamb.z - controls.position.z };
     const len = Math.hypot(to.x, to.z);
     const away = { x: to.x / len, z: to.z / len };
     const right = { x: -away.z, z: away.x };
-    unlit.appearAt(jamb.x + away.x * 0.45 + right.x * 0.3, jamb.z + away.z * 0.45 + right.z * 0.3, 'ground');
+    unlit.appearAt(jamb.x + away.x * 0.4 + right.x * 0.26, jamb.z + away.z * 0.4 + right.z * 0.26, 'ground');
     unlit.pose = 1;
     unlit.poseLocked = true;
     unlit.active = true;

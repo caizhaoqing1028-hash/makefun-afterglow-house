@@ -8,6 +8,8 @@ import * as THREE from 'three';
 const FULL_CANDELA = 210;
 const WIDE_ANGLE = 0.52;
 const NARROW_ANGLE = 0.27;
+/** How quickly the beam catches up with where you look (per second): a held torch swings, it does not snap. */
+const SWING = 7;
 /** The illuminance (lux) below which a lit surface reads as dark. */
 export const SEEN_LUX = 0.55;
 
@@ -80,6 +82,8 @@ export class TorchBeam {
     camera.add(this.spill);
     camera.add(this.spill.target);
     scene.add(camera);
+    this.aim = new THREE.Vector3(0, 0, -1);
+    this.aimReady = false;
     this.haze = this.makeHaze();
     camera.add(this.haze);
     this.on = true;
@@ -147,7 +151,26 @@ export class TorchBeam {
     return (this.candela() * Math.max(0, rim)) / Math.max(0.25, distance * distance) * 0.176;
   }
 
+  /** Swings the beam toward where the eye looks: it trails a fast turn by a moment. */
+  swing(dt) {
+    const cam = this.camera;
+    cam.updateMatrixWorld();
+    const lens = new THREE.Vector3();
+    this.light.getWorldPosition(lens);
+    const want = cam.localToWorld(new THREE.Vector3(0, -0.1, -4)).sub(lens).normalize();
+    if (!this.aimReady) {
+      this.aim.copy(want);
+      this.aimReady = true;
+    } else this.aim.lerp(want, 1 - Math.exp(-SWING * dt)).normalize();
+    const far = lens.clone().addScaledVector(this.aim, 4);
+    this.haze.lookAt(far);
+    const local = cam.worldToLocal(far.clone());
+    this.light.target.position.copy(local);
+    this.spill.target.position.copy(local);
+  }
+
   update(dt) {
+    this.swing(dt);
     const target = this.narrow ? NARROW_ANGLE : WIDE_ANGLE;
     this.angle += (target - this.angle) * (1 - Math.exp(-10 * dt));
     this.light.angle = this.angle;

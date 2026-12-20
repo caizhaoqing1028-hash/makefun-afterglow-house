@@ -143,9 +143,11 @@ float vnoise(vec3 x) {
     this.pose = 0;
   }
 
-  setPose(i) {
+  /** Shows pose `i`, at `scale` of the figure's full height (a stoop, a lean). */
+  setPose(i, scale = 1) {
     this.pose = Math.max(0, Math.min(this.poses.length - 1, i));
     this.material.map = this.poses[this.pose];
+    this.mesh.scale.setScalar(scale);
   }
 
   /** Stands the card at (x, y, z) and turns it to the camera about the vertical only. */

@@ -207,10 +207,11 @@ def braided_rug():
     s3d.scale(centre, (1.0, 0.72, 1.0))
     rug = s3d.group("braided_rug", centre, *rings)
     braid = s3d.pattern("stripes", (9, 1e6)).warp(s3d.pattern("perlin", 20), 3)
+    fibre = s3d.pattern("strands", (6, 0.8), seed=5)
     tone = s3d.pattern("perlin", 200, octaves=2, seed=4)
-    skin = s3d.texture(120, px=256, height=0.4 * braid,
-                       color=(0.35 + 0.35 * tone + 0.3 * braid, "#141618", "#2a2e33", "#47494c"),
-                       roughness=(braid, 0.85, 1.0))
+    skin = s3d.texture(120, px=256, height=0.25 * braid + 0.15 * fibre,
+                       color=(0.45 + 0.35 * tone + 0.12 * braid + 0.15 * fibre, "#2b2a27", "#3d3b37", "#55524c"),
+                       roughness=(braid, 0.9, 1.0))
     return finish(rug, "fabric", skin)
 
 

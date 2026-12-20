@@ -15,6 +15,8 @@ const STALK = 0.75;
 const RUSH = 2.1;
 const FLINCH = 3.2;
 const REACH = 0.7;
+/** Standing tall, leaning round a door frame (stooped under the lintel), reaching. */
+const POSE_SCALE = [1, 0.84, 0.95];
 
 export class TheUnlit {
   constructor({ glow, torch, sound, habits, torchUniforms }) {
@@ -201,7 +203,7 @@ export class TheUnlit {
       const d = Math.hypot(camera.position.x - this.x, camera.position.z - this.z);
       this.pose = d < 2.6 ? 2 : this.state === 'wait' ? 1 : 0;
     }
-    this.figure.setPose(this.pose);
+    this.figure.setPose(this.pose, POSE_SCALE[this.pose]);
     this.figure.place(this.x, y, this.z, camera, this.time);
     this.figure.uniforms.uRim.value = nearGlow;
     this.figure.mesh.visible = this.active;

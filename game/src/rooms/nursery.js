@@ -34,9 +34,9 @@ export function dressNursery(group, colliders) {
   add(placePiece('braided_rug', 4.4, y, 3.3, 0.2), false);
   add(placePiece('bookshelf', 6.66, y, 0.85, -Math.PI / 2));
   add(placePiece('music_box', 6.7, y + 1.25, 0.85, 0.5), false);
-  add(placePiece('teddy_bear', 6.62, y + 0.86, 1.15, -1.2), false);
-  // The rocking horse, left standing in the middle of the floor, side on to the door.
-  add(placePiece('rocking_horse', 5.15, y, 4.35, 1.12));
+  add(placePiece('teddy_bear', 6.2, y + 0.44, 3.2, -1.9), false);
+  // The rocking horse, knocked over on its side in the middle of the floor.
+  add(placePiece('rocking_horse', 4.55, y, 4.35, 2.1, { tip: Math.PI / 2 }));
   add(placePiece('letter_blocks', 4.7, y, 4.0, 0.5), false);
   add(placePiece('star_ball', 5.3, y, 4.95, 0), false);
   // The door, swung right back against the wall beside its frame.
