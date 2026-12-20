@@ -53,14 +53,14 @@ export class EndScreens {
     return `<div class="learned">IT HAS LEARNED:<br>${list.map((h) => h.words).join('<br>')}</div>`;
   }
 
-  /** Caught by the Unlit in the dark. */
-  caught({ night, nightName, room, stats, learned, figureUrl }) {
+  /** Caught in the dark: by the Unlit where the paint had faded, or by the Still One. */
+  caught({ night, nightName, headline, line, stats, learned, figureUrl }) {
     this.el.innerHTML = `
       ${figureUrl ? `<img class="figure" src="${figureUrl}" alt="">` : ''}
       <div class="text">
         <div class="kicker">NIGHT ${night + 1} · ${nightName.toUpperCase()}</div>
-        <h1>YOUR LIGHT HAD FADED</h1>
-        <div class="line">It was standing in ${room} where the paint had gone dark.</div>
+        <h1>${headline}</h1>
+        <div class="line">${line}</div>
         ${this.stats(stats)}
         ${this.learnedList(learned)}
         <div class="again">CLICK TO TRY THE NIGHT AGAIN · IT WILL REMEMBER</div>

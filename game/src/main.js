@@ -4,19 +4,25 @@ import * as THREE from 'three';
 import { TorchBeam } from './rules/light-falls-off.js';
 import { Afterglow, CELL } from './rules/afterglow-fades-behind-you.js';
 import { TorchBattery } from './rules/scarce-light-forces-choices.js';
-import { syncTorchUniforms, torchUniforms } from './rules/half-seen-in-the-dark.js';
-import { HabitLearner } from './rules/threat-learns-your-habits.js';
-import { QuietThenNot } from './rules/quiet-then-not.js';
-import { NIGHTS, NightPlan } from './rules/a-reason-to-move-and-a-reason-to-stop.js';
+import { syncTorchUniforms, torchUniforms } from './rules/one-thing-half-seen-in-the-dark.js';
+import { HabitLearner } from './rules/a-threat-that-changes-as-it-is-learned.js';
 import { HousePlan } from './rules/sightlines-plan-a-route.js';
+import { NIGHTS, NightPlan } from './rules/a-reason-to-move-and-a-reason-to-stop.js';
+import { playerCanSee } from './rules/corners-hide-what-is-around-them.js';
+import { QuietThenNot } from './rules/a-frame-quiet-and-then-not.js';
 import { TrustedControls } from './rules/controls-you-trust-in-the-dark.js';
+import { OneColourGrade, PALETTE } from './rules/one-colour-in-the-dark.js';
+import { RoomsThatChange } from './rules/rooms-lived-in-then-abandoned.js';
 import { TheUnlit } from './threats/the-unlit-stands-where-light-faded.js';
+import { TheMoth } from './threats/the-moth-drinks-the-brightest-light.js';
+import { TheStillOne } from './threats/the-still-one-moves-when-you-move.js';
 import { ResourceReadout } from './screens/resource-readout.js';
 import { EndScreens } from './screens/death-or-escape-screen.js';
 import { TitleScreen } from './screens/title-screen.js';
 import { HouseSound } from './sound/spatial-sound.js';
 import { buildRooms } from './house/build-rooms.js';
-import { LEVELS, STAIRS, roomAt } from './house/house-plan.js';
+import { LEVELS, ROOMS, STAIRS, roomAt } from './house/house-plan.js';
+import * as PLAN_DRAWING from './house/plan-of-the-house.js';
 import { lightTheWindows } from './house/night-through-windows.js';
 import { brushMarksTexture } from './assets/brush-marks.js';
 import { loadCatalogue } from './rooms/furniture-catalogue.js';
@@ -35,8 +41,10 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 document.body.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x010202);
-scene.fog = new THREE.FogExp2(0x010202, 0.04);
+scene.background = PALETTE.dark.clone();
+scene.fog = new THREE.FogExp2(PALETTE.dark.getHex(), PALETTE.fogDensity);
+const grade = new OneColourGrade(renderer);
+const roomChanges = new RoomsThatChange();
 const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.05, 60);
 scene.add(new THREE.HemisphereLight(0x2a3a3a, 0x060606, 0.3));
 
@@ -44,7 +52,7 @@ const house = buildRooms();
 scene.add(house.group);
 lightTheWindows(scene);
 const colliders = [...house.collision];
-const glow = new Afterglow(house.collision);
+const glow = new Afterglow(house.collision, { LEVELS, ROOMS });
 glow.uniforms.uGlowMarks.value = brushMarksTexture();
 const paintHouse = () => house.group.traverse((o) => {
   if (o.isMesh && o.material.isMeshStandardMaterial && !o.userData.unpainted) glow.paint(o.material);
@@ -59,11 +67,15 @@ const plan = new NightPlan();
 const beamUniforms = torchUniforms();
 const unlit = new TheUnlit({ glow, torch, sound, habits, torchUniforms: beamUniforms });
 scene.add(unlit.figure.mesh);
+const moth = new TheMoth({ glow, torch, sound, torchUniforms: beamUniforms });
+scene.add(moth.figure.mesh);
+const stillOne = new TheStillOne({ glow, sound, torchUniforms: beamUniforms });
+scene.add(stillOne.figure.mesh);
 const pickups = new PickUps(scene);
 const hud = new ResourceReadout();
 const ends = new EndScreens();
 const title = new TitleScreen();
-const housePlan = new HousePlan();
+const housePlan = new HousePlan(PLAN_DRAWING);
 habits.onLearn = (id, words) => {
   hud.announceLearned(words);
   sound.sting(0.35);
@@ -112,6 +124,7 @@ window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
+  grade.resize();
 });
 
 /** Starts night `n` (0, 1, 2): the house as that night has it, the player at the front door. */
@@ -126,7 +139,7 @@ function startNight(n) {
   game.batteryUsed = 0;
   game.entered = new Set();
   pickups.layOut(def);
-  if (game.rooms.nursery) nurseryOnNight(game.rooms.nursery, n);
+  roomChanges.setNight(n);
   setLevel(def.start.level);
   controls.placeAt(def.start.x, def.start.z, def.start.yaw, 0, LEVELS[def.start.level].floor);
   director.phase = 'quiet';
@@ -136,6 +149,14 @@ function startNight(n) {
   unlit.caught = false;
   unlit.poseLocked = false;
   unlit.appearAt(9, 2.5, 'ground');
+  moth.active = def.things.includes('moth');
+  moth.level = 'ground';
+  moth.x = 15;
+  moth.z = 4;
+  stillOne.active = def.things.includes('still');
+  stillOne.level = 'attic';
+  stillOne.x = 3.5;
+  stillOne.z = 5;
   game.mode = 'play';
 }
 
@@ -149,12 +170,18 @@ function stats() {
   };
 }
 
-function caught(roomName) {
+const CAUGHT_BY = {
+  unlit: { headline: 'YOUR LIGHT HAD FADED', line: (room) => `It was standing in ${room} where the paint had gone dark.`, figure: './assets/figures/unlit-reaching.png' },
+  still: { headline: 'IT MOVED WHEN YOU DID', line: (room) => `The sheet in ${room} had followed every step you took.`, figure: './assets/figures/still-reaching.png' },
+};
+
+function caught(roomName, by = 'unlit') {
   game.mode = 'dead';
   controls.enabled = false;
   document.exitPointerLock?.();
   sound.sting(1);
-  ends.caught({ night: plan.night, nightName: plan.def.name, room: roomName.toLowerCase(), stats: stats(), learned: habits.list(), figureUrl: './assets/figures/unlit-reaching.png' });
+  const how = CAUGHT_BY[by];
+  ends.caught({ night: plan.night, nightName: plan.def.name, headline: how.headline, line: how.line(roomName.toLowerCase()), stats: stats(), learned: habits.list(), figureUrl: how.figure });
   ends.onDismiss = () => {
     ends.hide();
     startNight(plan.night);
@@ -229,7 +256,7 @@ function step(dt) {
     const len = Math.hypot(controls.velocity.x, controls.velocity.y) || 1;
     player.move = { x: controls.velocity.x / len, z: controls.velocity.y / len };
   }
-  battery.update(dt);
+  battery.update(dt, game.mode === 'play' ? moth.drinking : 0);
   torch.update(dt);
   camera.updateMatrixWorld();
   torch.ray(beamPos, beamDir);
@@ -269,8 +296,13 @@ function step(dt) {
   if (game.mode === 'play') {
     const result = unlit.update(dt, player, beam, director);
     if (result === 'caught') caught(room?.name ?? 'the dark');
+    moth.update(dt, player);
+    const moved = controls.moving * dt;
+    if (game.mode === 'play' && stillOne.update(dt, player, moved, controls.pace === 'hurry') === 'caught') caught(room?.name ?? 'the dark', 'still');
   }
-  if (unlit.active && unlit.level === player.level && unlit.seenTime > 0.25) housePlan.sighted('unlit', unlit.x, unlit.z, unlit.level, clock);
+  moth.render(camera);
+  stillOne.render(camera, controls.moving > 0.1);
+  if (unlit.active && unlit.level === player.level && playerCanSee(glow, player, unlit.x, unlit.z)) housePlan.sighted('unlit', unlit.x, unlit.z, unlit.level, clock);
   housePlan.draw({ glow, player, goals: planGoals(), learned: habits.list(), time: clock, night: plan.night, nightName: plan.def.name });
   const nearGlow = glow.floorCharge(unlit.x, unlit.z, unlit.level, 1.0);
   unlit.render(camera, Math.min(1, nearGlow * 2));
@@ -286,7 +318,7 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   if (running && game.mode === 'play') step(dt);
-  renderer.render(scene, camera);
+  grade.render(scene, camera, clock, Math.min(1, director.pressure));
   requestAnimationFrame(frame);
 }
 
@@ -296,6 +328,10 @@ async function boot() {
     'notebook', 'battery', 'film_canister', 'door_key', 'fuse',
   ]);
   game.rooms.nursery = dressNursery(house.roomGroups.get('nursery'), colliders);
+  roomChanges.register('nursery', (n) => {
+    nurseryOnNight(game.rooms.nursery, n);
+    return n > 0;
+  });
   paintHouse();
   startNight(0);
   game.mode = 'title';
@@ -374,4 +410,4 @@ function stageShot(name) {
 }
 
 boot();
-window.__game = { housePlan, controls, torch, battery, scene, camera, renderer, glow, unlit, director, habits, plan, pickups, game, step, setLevel, stageShot, startNight };
+window.__game = { moth, stillOne, housePlan, controls, torch, battery, scene, camera, renderer, glow, unlit, director, habits, plan, pickups, game, step, setLevel, stageShot, startNight };

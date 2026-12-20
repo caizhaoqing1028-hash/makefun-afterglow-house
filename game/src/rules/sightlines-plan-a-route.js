@@ -3,7 +3,6 @@
 // fan of what you can see from where you stand, cut off by every wall, the places you have
 // seen something, and tonight's errands. The house keeps running while you read it: the paint
 // is fading as you plan.
-import { CEILING_GUIDES, DOORS_FOR_PLAN, LEVEL_NAMES, PLAN_ROOMS, STAIR_MARKS } from './plan-of-the-house.js';
 import { SPENT } from './afterglow-fades-behind-you.js';
 
 const CSS = `
@@ -13,7 +12,9 @@ const CSS = `
 `;
 
 export class HousePlan {
-  constructor() {
+  /** `drawing` is what the plan draws: { PLAN_ROOMS, DOORS_FOR_PLAN, STAIR_MARKS, LEVEL_NAMES, CEILING_GUIDES }. */
+  constructor(drawing) {
+    this.drawing = drawing;
     const style = document.createElement('style');
     style.textContent = CSS;
     document.head.appendChild(style);
@@ -56,6 +57,7 @@ export class HousePlan {
   /** Draws the plan of the player's storey, with the others in small beside it. */
   draw({ glow, player, goals, learned, time, night, nightName }) {
     if (!this.open) return;
+    const { PLAN_ROOMS, DOORS_FOR_PLAN, STAIR_MARKS, LEVEL_NAMES, CEILING_GUIDES } = this.drawing;
     const c = this.canvas;
     const w = (c.width = window.innerWidth);
     const h = (c.height = window.innerHeight);

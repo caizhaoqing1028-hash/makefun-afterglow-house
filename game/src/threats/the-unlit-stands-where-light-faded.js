@@ -3,12 +3,12 @@
 // It walks the dark toward you, waits at the very edge of your glow while the glow dies, and
 // flinches back out of the beam when you turn it on. When the house's rhythm breaks it steps
 // out of a corner you cannot see, on the side you have taught it you leave dark.
-import { LEVELS, roomById } from '../house/house-plan.js';
-import { nextLink, roomIdAt } from '../house/route-between-rooms.js';
+import { LEVELS, roomAt, roomById } from '../house/house-plan.js';
+import { linksOf, nextLink, roomIdAt } from '../house/route-between-rooms.js';
 import { SPENT } from '../rules/afterglow-fades-behind-you.js';
 import { SEEN_LUX } from '../rules/light-falls-off.js';
 import { pickHidingSpot, playerCanSee } from '../rules/corners-hide-what-is-around-them.js';
-import { HalfSeenFigure } from '../rules/half-seen-in-the-dark.js';
+import { HalfSeenFigure } from '../rules/one-thing-half-seen-in-the-dark.js';
 
 const HEIGHT = 2.4;
 const STALK = 0.75;
@@ -17,6 +17,7 @@ const FLINCH = 3.2;
 const REACH = 0.7;
 /** Standing tall, leaning round a door frame (stooped under the lintel), reaching. */
 const POSE_SCALE = [1, 0.84, 0.95];
+const HOUSE = { roomAt, linksOf };
 
 export class TheUnlit {
   constructor({ glow, torch, sound, habits, torchUniforms }) {
@@ -112,7 +113,7 @@ export class TheUnlit {
       this.stepToward(best.x, best.z, FLINCH, dt, null);
       return;
     }
-    const spot = pickHidingSpot(this.glow, (x, z) => this.isDark(x, z, beam), player, { near: 5, far: 10 });
+    const spot = pickHidingSpot(this.glow, (x, z) => this.isDark(x, z, beam), player, { house: HOUSE, near: 5, far: 10 });
     if (spot) {
       this.appearAt(spot.x, spot.z, player.level);
       if (this.sound) this.sound.thingSound({ x: spot.x, y: 1.5, z: spot.z }, 'exhale', 0.3);
@@ -140,7 +141,7 @@ export class TheUnlit {
       this.relocateTimer -= dt;
       if (this.relocateTimer <= 0 && !seen) {
         this.relocateTimer = 8;
-        const spot = pickHidingSpot(this.glow, (x, z) => this.isDark(x, z, beam), player, { near: 7, far: 13 });
+        const spot = pickHidingSpot(this.glow, (x, z) => this.isDark(x, z, beam), player, { house: HOUSE, near: 7, far: 13 });
         if (spot) this.appearAt(spot.x, spot.z, player.level);
       }
     } else {
@@ -186,7 +187,7 @@ export class TheUnlit {
   /** The break in the quiet: it steps out at the edge of your light, on your blind side. */
   ambush(player, beam) {
     const side = this.habits.detail('unlitSide') ?? null;
-    const spot = pickHidingSpot(this.glow, (x, z) => this.isDark(x, z, beam), player, { near: 2.8, far: 5.5, side, mustBeUnseen: true });
+    const spot = pickHidingSpot(this.glow, (x, z) => this.isDark(x, z, beam), player, { house: HOUSE, near: 2.8, far: 5.5, side, mustBeUnseen: true });
     if (spot) {
       this.appearAt(spot.x, spot.z, player.level);
       this.state = 'stalk';

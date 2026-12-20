@@ -97,7 +97,9 @@ export class HalfSeenFigure {
     const aspect = cards.length ? CARD_ASPECT[kind] : 0.5;
     this.geometry = new THREE.PlaneGeometry(height * aspect, height);
     this.geometry.translate(0, height / 2, 0);
-    this.uniforms = { ...torchUniforms, uBurn: { value: 0 }, uTime: { value: 0 }, uRim: { value: 0 } };
+    // The Unlit burns away in the beam; the Moth and the Still One are only lit by it.
+    const burnable = kind === 'unlit' ? 1 : 0;
+    this.uniforms = { ...torchUniforms, uBurnable: { value: burnable }, uTorchLit: { value: 1 - burnable }, uTime: { value: 0 }, uRim: { value: 0 } };
     this.material = new THREE.MeshBasicMaterial({ map: this.poses[0], transparent: true, depthWrite: false, color: 0xffffff, side: THREE.DoubleSide, fog: false });
     const uniforms = this.uniforms;
     this.material.onBeforeCompile = (shader) => {
@@ -114,6 +116,8 @@ uniform float uTorchCos;
 uniform float uTorchCandela;
 uniform float uTime;
 uniform float uRim;
+uniform float uBurnable;
+uniform float uTorchLit;
 float hash3(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float vnoise(vec3 x) {
   vec3 i = floor(x); vec3 f = fract(x); f = f * f * (3.0 - 2.0 * f);
@@ -128,11 +132,12 @@ float vnoise(vec3 x) {
   float rim = smoothstep(uTorchCos, mix(uTorchCos, 1.0, 0.5), cosA);
   float lux = uTorchCandela * 0.176 * rim / max(0.25, d * d);
   float n = vnoise(vWorld * 7.0 + vec3(0.0, uTime * 0.7, 0.0)) * 0.6 + vnoise(vWorld * 19.0 - uTime) * 0.4;
-  float burn = smoothstep(0.15, 1.4, lux);
+  float burn = smoothstep(0.15, 1.4, lux) * uBurnable;
   if (n < burn) discard;
   float edge = smoothstep(burn + 0.12, burn, n) * step(0.01, burn);
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.55, 1.0, 0.75) * 1.4, edge);
   diffuseColor.rgb *= 0.8 + 0.4 * uRim;
+  diffuseColor.rgb *= mix(1.0, 0.1 + min(1.3, lux * 0.8), uTorchLit);
   diffuseColor.a *= (1.0 - 0.0 * burn);
 }`);
     };

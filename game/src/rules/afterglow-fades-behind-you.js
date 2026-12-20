@@ -4,7 +4,6 @@
 // charge lives in a grid of quarter-metre cells over the whole house; walls stop the beam,
 // so the far side of a corner never charges. Wet stone and glass hold almost nothing.
 import * as THREE from 'three';
-import { LEVELS, ROOMS, levelOf } from '../house/house-plan.js';
 
 export const CELL = 0.25;
 const CELL_Y = 0.35;
@@ -23,7 +22,10 @@ export const SPENT = 0.12;
 export const GLOW_COLOUR = new THREE.Color('#8cffc0');
 
 export class Afterglow {
-  constructor(collision) {
+  /** `house` gives the storeys and rooms ({ LEVELS, ROOMS }); `collision` the wall lines. */
+  constructor(collision, house) {
+    this.levels = house.LEVELS;
+    this.rooms = house.ROOMS;
     this.charge = new Float32Array(NX * NY * NZ);
     this.hold = new Float32Array(NX * NY * NZ).fill(1);
     this.bytes = new Uint8Array(NX * NY * NZ);
@@ -59,7 +61,7 @@ export class Afterglow {
   /** One blocking map per level: the cells a wall line passes through. */
   rasteriseWalls(collision) {
     const maps = {};
-    for (const level of Object.keys(LEVELS)) maps[level] = new Uint8Array(NX * NZ);
+    for (const level of Object.keys(this.levels)) maps[level] = new Uint8Array(NX * NZ);
     for (const s of collision) {
       const map = maps[s.level];
       const len = Math.hypot(s.x1 - s.x0, s.z1 - s.z0);
@@ -77,8 +79,8 @@ export class Afterglow {
 
   /** Wet cellar stone and the conservatory's glass barely take the paint. */
   markHolding() {
-    for (const room of ROOMS) {
-      const lv = levelOf(room);
+    for (const room of this.rooms) {
+      const lv = this.levels[room.level];
       const [ix0, iy0, iz0] = this.cellOf(room.x0, lv.floor, room.z0);
       const [ix1, iy1, iz1] = this.cellOf(room.x1, lv.floor + lv.ceiling, room.z1);
       for (let iz = Math.max(0, iz0); iz <= Math.min(NZ - 1, iz1); iz += 1) {
@@ -127,7 +129,7 @@ export class Afterglow {
     this.paintedThisFrame = 0;
     const candela = torch.candela();
     if (candela <= 0) return;
-    const lv = LEVELS[level];
+    const lv = this.levels[level];
     const reach = Math.min(11, torch.reach() * 1.35 + 1);
     const cosCut = Math.cos(torch.angle);
     const [cx0, , cz0] = this.cellOf(origin.x - reach, 0, origin.z - reach);
@@ -193,7 +195,7 @@ export class Afterglow {
 
   /** The brightest charge in the floor-level cells around a point on a level. */
   floorCharge(x, z, level, radius = 0) {
-    const y = LEVELS[level].floor + 0.15;
+    const y = this.levels[level].floor + 0.15;
     if (radius <= 0) return this.chargeAt(x, y, z);
     let best = 0;
     for (let dz = -radius; dz <= radius + 1e-6; dz += CELL) {
