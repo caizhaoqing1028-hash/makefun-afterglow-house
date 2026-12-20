@@ -1,0 +1,97 @@
+// The death or escape screen, and the cards between nights. Caught: the Unlit's reaching shape
+// fills the dark, the house tells you where your light had faded, and what it had learned of
+// you. Escaped: the porch light, the open door, and the count of the night. Between nights:
+// the night's name and the new thing in the house.
+
+const CSS = `
+.endcard { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; flex-direction: column; background: radial-gradient(ellipse at 50% 60%, #04100b 0%, #000 70%); color: #d7f6e7; font-family: Georgia, 'Times New Roman', serif; text-align: center; z-index: 20; }
+.endcard.show { display: flex; }
+.endcard .figure { position: absolute; left: 50%; bottom: -4%; height: 104%; transform: translateX(-50%); opacity: 0.9; filter: drop-shadow(0 0 30px rgba(140,255,192,0.25)); }
+.endcard .text { position: relative; z-index: 2; max-width: 980px; padding: 0 40px; }
+.endcard .kicker { font-size: 18px; letter-spacing: 8px; color: #8cffc0; }
+.endcard h1 { font-size: 64px; letter-spacing: 6px; margin: 10px 0 8px; font-weight: normal; text-shadow: 0 0 18px #000; }
+.endcard .line { font-size: 22px; letter-spacing: 2px; color: #bfe3d2; margin: 6px 0; text-shadow: 0 0 10px #000; }
+.endcard .stats { margin-top: 26px; display: flex; gap: 34px; justify-content: center; font-size: 15px; letter-spacing: 3px; color: #8fb9a6; }
+.endcard .stats b { display: block; font-size: 30px; color: #e9fff4; letter-spacing: 1px; font-weight: normal; }
+.endcard .learned { margin-top: 22px; font-size: 16px; letter-spacing: 3px; color: #8cffc0; line-height: 1.7; }
+.endcard .again { margin-top: 28px; font-size: 16px; letter-spacing: 5px; color: #9fd0b9; }
+`;
+
+export class EndScreens {
+  constructor() {
+    const style = document.createElement('style');
+    style.textContent = CSS;
+    document.head.appendChild(style);
+    this.el = document.createElement('div');
+    this.el.className = 'endcard';
+    document.body.appendChild(this.el);
+    this.onDismiss = null;
+    this.el.addEventListener('click', () => {
+      if (this.onDismiss) this.onDismiss();
+    });
+  }
+
+  hide() {
+    this.el.classList.remove('show');
+  }
+
+  get showing() {
+    return this.el.classList.contains('show');
+  }
+
+  stats(s) {
+    return `<div class="stats">
+      <div><b>${s.time}</b>SURVIVED</div>
+      <div><b>${s.battery}</b>BATTERY USED</div>
+      <div><b>${s.painted}</b>M² OF PAINT LIT</div>
+      <div><b>${s.rooms}/8</b>ROOMS ENTERED</div>
+    </div>`;
+  }
+
+  learnedList(list) {
+    if (!list.length) return '<div class="learned">IT HAS NOT LEARNED YOU YET</div>';
+    return `<div class="learned">IT HAS LEARNED:<br>${list.map((h) => h.words).join('<br>')}</div>`;
+  }
+
+  /** Caught by the Unlit in the dark. */
+  caught({ night, nightName, room, stats, learned, figureUrl }) {
+    this.el.innerHTML = `
+      ${figureUrl ? `<img class="figure" src="${figureUrl}" alt="">` : ''}
+      <div class="text">
+        <div class="kicker">NIGHT ${night + 1} · ${nightName.toUpperCase()}</div>
+        <h1>YOUR LIGHT HAD FADED</h1>
+        <div class="line">It was standing in ${room} where the paint had gone dark.</div>
+        ${this.stats(stats)}
+        ${this.learnedList(learned)}
+        <div class="again">CLICK TO TRY THE NIGHT AGAIN · IT WILL REMEMBER</div>
+      </div>`;
+    this.el.classList.add('show');
+  }
+
+  /** Out of the front door on the last night. */
+  escaped({ stats, learned }) {
+    this.el.innerHTML = `
+      <div class="text">
+        <div class="kicker">THE THIRD NIGHT · THE DOOR</div>
+        <h1>YOU LEFT THE HOUSE</h1>
+        <div class="line">The porch light caught you on the step. Behind you, every star on the ceiling went out at once.</div>
+        ${this.stats(stats)}
+        ${this.learnedList(learned)}
+        <div class="again">CLICK TO WALK BACK IN</div>
+      </div>`;
+    this.el.classList.add('show');
+  }
+
+  /** Between nights: what tonight is, and what is new in the dark. */
+  nightCard({ night, nightName, newThing, rule }) {
+    this.el.innerHTML = `
+      <div class="text">
+        <div class="kicker">NIGHT ${night + 1} OF 3</div>
+        <h1>${nightName.toUpperCase()}</h1>
+        ${newThing ? `<div class="line">${newThing}</div>` : ''}
+        ${rule ? `<div class="line" style="color:#8cffc0">${rule}</div>` : ''}
+        <div class="again">CLICK TO BEGIN</div>
+      </div>`;
+    this.el.classList.add('show');
+  }
+}

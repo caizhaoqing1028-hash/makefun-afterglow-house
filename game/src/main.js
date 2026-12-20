@@ -1,0 +1,362 @@
+// Afterglow House: boots the house and runs the nights. The imports below are the game's rules,
+// one file each, in the order they matter.
+import * as THREE from 'three';
+import { TorchBeam } from './rules/light-falls-off.js';
+import { Afterglow, CELL } from './rules/afterglow-fades-behind-you.js';
+import { TorchBattery } from './rules/scarce-light-forces-choices.js';
+import { syncTorchUniforms, torchUniforms } from './rules/half-seen-in-the-dark.js';
+import { HabitLearner } from './rules/threat-learns-your-habits.js';
+import { QuietThenNot } from './rules/quiet-then-not.js';
+import { NIGHTS, NightPlan } from './rules/a-reason-to-move-and-a-reason-to-stop.js';
+import { TrustedControls } from './rules/controls-you-trust-in-the-dark.js';
+import { TheUnlit } from './threats/the-unlit-stands-where-light-faded.js';
+import { ResourceReadout } from './screens/resource-readout.js';
+import { EndScreens } from './screens/death-or-escape-screen.js';
+import { TitleScreen } from './screens/title-screen.js';
+import { HouseSound } from './sound/spatial-sound.js';
+import { buildRooms } from './house/build-rooms.js';
+import { LEVELS, STAIRS, roomAt } from './house/house-plan.js';
+import { lightTheWindows } from './house/night-through-windows.js';
+import { brushMarksTexture } from './assets/brush-marks.js';
+import { loadCatalogue } from './rooms/furniture-catalogue.js';
+import { PickUps } from './rooms/things-you-pick-up.js';
+import { dressNursery, nurseryOnNight } from './rooms/nursery.js';
+
+const params = new URLSearchParams(location.search);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.3;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x010202);
+scene.fog = new THREE.FogExp2(0x010202, 0.04);
+const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.05, 60);
+scene.add(new THREE.HemisphereLight(0x2a3a3a, 0x060606, 0.3));
+
+const house = buildRooms();
+scene.add(house.group);
+lightTheWindows(scene);
+const colliders = [...house.collision];
+const glow = new Afterglow(house.collision);
+glow.uniforms.uGlowMarks.value = brushMarksTexture();
+const paintHouse = () => house.group.traverse((o) => {
+  if (o.isMesh && o.material.isMeshStandardMaterial && !o.userData.unpainted) glow.paint(o.material);
+});
+
+const sound = new HouseSound();
+const torch = new TorchBeam(camera, scene);
+const battery = new TorchBattery(torch);
+const habits = new HabitLearner();
+const director = new QuietThenNot(sound);
+const plan = new NightPlan();
+const beamUniforms = torchUniforms();
+const unlit = new TheUnlit({ glow, torch, sound, habits, torchUniforms: beamUniforms });
+scene.add(unlit.figure.mesh);
+const pickups = new PickUps(scene);
+const hud = new ResourceReadout();
+const ends = new EndScreens();
+const title = new TitleScreen();
+habits.onLearn = (id, words) => {
+  hud.announceLearned(words);
+  sound.sting(0.35);
+};
+
+const controls = new TrustedControls(camera, renderer.domElement);
+controls.onStep = (pace) => sound.footstep(pace);
+const player = { x: 0, z: 0, level: 'ground', look: { x: 0, z: -1 }, move: { x: 0, z: -1 }, moving: 0 };
+const setLevel = (name) => {
+  player.level = name;
+  controls.collision = colliders.filter((s) => s.level === name);
+};
+
+const game = { mode: 'title', rooms: {}, nightClock: 0, batteryUsed: 0, entered: new Set(), message: '', messageTimer: 0 };
+const keys = { use: false, usePressed: false };
+
+renderer.domElement.addEventListener('click', () => {
+  if (game.mode !== 'play') return;
+  sound.start();
+  controls.enabled = true;
+  controls.lock();
+});
+document.addEventListener('keydown', (e) => {
+  if (game.mode !== 'play') return;
+  if (e.code === 'KeyF') {
+    torch.on = !torch.on;
+    sound.click();
+  }
+  if (e.code === 'KeyR' && battery.swap()) {
+    sound.click();
+    game.batteryUsed += 1;
+  }
+  if (e.code === 'KeyE') {
+    if (!keys.use) keys.usePressed = true;
+    keys.use = true;
+  }
+});
+document.addEventListener('keyup', (e) => {
+  if (e.code === 'KeyE') keys.use = false;
+});
+document.addEventListener('mousedown', (e) => { if (e.button === 2) torch.narrow = true; });
+document.addEventListener('mouseup', (e) => { if (e.button === 2) torch.narrow = false; });
+document.addEventListener('contextmenu', (e) => e.preventDefault());
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+/** Starts night `n` (0, 1, 2): the house as that night has it, the player at the front door. */
+function startNight(n) {
+  plan.start(n);
+  const def = NIGHTS[n];
+  glow.reset();
+  torch.charge = 1;
+  torch.on = true;
+  battery.spares = def.spares;
+  game.nightClock = 0;
+  game.batteryUsed = 0;
+  game.entered = new Set();
+  pickups.layOut(def);
+  if (game.rooms.nursery) nurseryOnNight(game.rooms.nursery, n);
+  setLevel(def.start.level);
+  controls.placeAt(def.start.x, def.start.z, def.start.yaw, 0, LEVELS[def.start.level].floor);
+  director.phase = 'quiet';
+  director.timer = 16;
+  director.pressure = 0;
+  unlit.active = def.things.includes('unlit');
+  unlit.caught = false;
+  unlit.poseLocked = false;
+  unlit.appearAt(9, 2.5, 'ground');
+  game.mode = 'play';
+}
+
+function stats() {
+  const t = Math.round(game.nightClock);
+  return {
+    time: `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`,
+    battery: `${Math.round((game.batteryUsed + 1 - torch.charge) * 100)}%`,
+    painted: Math.round(glow.totalPainted * CELL * CELL * 0.35),
+    rooms: [...game.entered].filter((id) => id !== 'hall' && id !== 'entry').length,
+  };
+}
+
+function caught(roomName) {
+  game.mode = 'dead';
+  controls.enabled = false;
+  document.exitPointerLock?.();
+  sound.sting(1);
+  ends.caught({ night: plan.night, nightName: plan.def.name, room: roomName.toLowerCase(), stats: stats(), learned: habits.list(), figureUrl: './assets/figures/unlit-reaching.png' });
+  ends.onDismiss = () => {
+    ends.hide();
+    startNight(plan.night);
+  };
+}
+
+function nightDone() {
+  game.mode = 'card';
+  controls.enabled = false;
+  document.exitPointerLock?.();
+  if (plan.night === NIGHTS.length - 1) {
+    ends.escaped({ stats: stats(), learned: habits.list() });
+    ends.onDismiss = () => {
+      ends.hide();
+      title.show(true);
+      game.mode = 'title';
+    };
+    return;
+  }
+  const next = plan.night + 1;
+  const newThing = { 1: 'Something new is in the house tonight. It follows the brightest light, and drinks it.', 2: 'Something under a sheet has come down from the attic. It only moves when you do.' }[next];
+  ends.nightCard({ night: next, nightName: NIGHTS[next].name, newThing, rule: 'It still remembers what it learned of you.' });
+  ends.onDismiss = () => {
+    ends.hide();
+    startNight(next);
+  };
+}
+
+/** The prompt for whatever is within reach: an item, a goal to hold, a ladder or stair. */
+function reachable() {
+  const item = pickups.nearest(player);
+  if (item) return { kind: 'item', item, words: `E · TAKE ${item.label.toUpperCase()}` };
+  const g = plan.goal;
+  if (g && g.kind === 'hold' && player.level === levelOfRoom(g.room) && Math.hypot(g.x - player.x, g.z - player.z) < 1.4) {
+    const pct = Math.round(plan.holdFraction() * 100);
+    return { kind: 'hold', words: `HOLD E AND STAND STILL · ${g.label.toUpperCase()}${pct ? ` · ${pct}%` : ''}` };
+  }
+  for (const s of STAIRS) {
+    if (levelOfRoom(s.room) !== player.level) continue;
+    if (Math.hypot(s.x - player.x, s.z - player.z) < 1.1) return { kind: 'stair', stair: s, words: `E · ${s.label.toUpperCase()}` };
+  }
+  const mb = game.rooms.nursery?.musicBox;
+  if (mb && player.level === 'ground' && Math.hypot(mb.x - player.x, mb.z - player.z) < 1.5) return { kind: 'music', words: 'E · WIND THE MUSIC BOX' };
+  return null;
+}
+
+function levelOfRoom(id) {
+  return id === 'attic' ? 'attic' : id === 'cellar' ? 'cellar' : 'ground';
+}
+
+const beamPos = new THREE.Vector3();
+const beamDir = new THREE.Vector3();
+const beam = { pos: beamPos, dir: beamDir };
+let clock = 0;
+
+function step(dt) {
+  clock += dt;
+  game.nightClock += dt;
+  controls.update(dt);
+  const p = controls.position;
+  const facing = controls.facing();
+  player.x = p.x;
+  player.z = p.z;
+  player.look = facing;
+  player.moving = controls.moving;
+  if (controls.moving > 0.2) {
+    const len = Math.hypot(controls.velocity.x, controls.velocity.y) || 1;
+    player.move = { x: controls.velocity.x / len, z: controls.velocity.y / len };
+  }
+  battery.update(dt);
+  torch.update(dt);
+  camera.updateMatrixWorld();
+  torch.ray(beamPos, beamDir);
+  syncTorchUniforms(beamUniforms, torch, beamPos, beamDir);
+  glow.chargeFromBeam(torch, beamPos, beamDir, player.level, dt);
+  glow.fade(dt);
+  director.update(dt, plan.night / 2);
+  const room = roomAt(player.x, player.z, player.level);
+  if (room) game.entered.add(room.id);
+  habits.observe(dt, { look: facing, move: player.move, moving: player.moving, roomId: room?.id, roomName: room?.name ?? '', narrow: torch.narrow, torchOn: torch.on });
+
+  // What is within reach, and using it.
+  const reach = game.mode === 'play' ? reachable() : null;
+  if (reach && keys.usePressed) {
+    if (reach.kind === 'item') {
+      pickups.take(reach.item);
+      sound.pickup();
+      if (reach.item.kind === 'battery') battery.spares += 1;
+      else if (plan.update(dt, { near: true, still: true, use: true }) === 'night') nightDone();
+    } else if (reach.kind === 'stair') {
+      const s = reach.stair;
+      const toLevel = levelOfRoom(s.toRoom);
+      setLevel(toLevel);
+      controls.placeAt(s.tx, s.tz, s.yaw, 0, LEVELS[toLevel].floor);
+      sound.creak(null, 0.5);
+    } else if (reach.kind === 'music') {
+      const mb = game.rooms.nursery;
+      glow.glowPatch(mb.starCeiling.x, mb.starCeiling.y, mb.starCeiling.z, mb.starCeiling.radius, 1);
+      sound.pickup();
+    }
+  }
+  if (reach && reach.kind === 'hold') {
+    if (plan.update(dt, { near: true, still: controls.moving < 0.15, use: keys.use }) === 'night') nightDone();
+  }
+  keys.usePressed = false;
+
+  if (game.mode === 'play') {
+    const result = unlit.update(dt, player, beam, director);
+    if (result === 'caught') caught(room?.name ?? 'the dark');
+  }
+  const nearGlow = glow.floorCharge(unlit.x, unlit.z, unlit.level, 1.0);
+  unlit.render(camera, Math.min(1, nearGlow * 2));
+  pickups.spin(clock);
+  const glowAround = glow.floorCharge(player.x, player.z, player.level, 1.75);
+  hud.update(dt, { battery, torch, glowAround, night: plan.night, nightName: plan.def.name, roomName: room?.name ?? '', goal: plan.goalText(), prompt: reach?.words });
+  sound.update(dt, Math.min(1, director.pressure), director.hush, camera.position, controls.yaw);
+}
+
+let last = performance.now();
+let running = false;
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  if (running && game.mode === 'play') step(dt);
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+
+async function boot() {
+  await loadCatalogue([
+    'cot', 'rocking_horse', 'bookshelf', 'music_box', 'letter_blocks', 'star_ball', 'braided_rug', 'teddy_bear', 'panelled_door',
+    'notebook', 'battery', 'film_canister', 'door_key', 'fuse',
+  ]);
+  game.rooms.nursery = dressNursery(house.roomGroups.get('nursery'), colliders);
+  paintHouse();
+  startNight(0);
+  game.mode = 'title';
+  hud.show(true);
+  title.onEnter = () => {
+    title.show(false);
+    sound.start();
+    ends.nightCard({ night: 0, nightName: NIGHTS[0].name, newThing: 'Find Father\u2019s three notebooks, then wait by the front door for first light.', rule: 'It can only stand where your light has faded.' });
+    ends.onDismiss = () => {
+      ends.hide();
+      startNight(0);
+      controls.enabled = true;
+      controls.lock();
+    };
+  };
+  running = true;
+  requestAnimationFrame(frame);
+  if (params.get('shot')) stageShot(params.get('shot'));
+}
+
+/**
+ * Screenshot scenes: each plays the real rules forward from a set start (the player walks and
+ * sweeps the torch, the paint charges and starts to fade, the Unlit takes its place by those
+ * rules), so the frame is a frame the game really reaches.
+ */
+function stageShot(name) {
+  title.show(false);
+  startNight(0);
+  game.mode = 'shot';
+  if (name === 'cover') {
+    // Walk in from the parlour sweeping the torch, light up Ivy's room, then hold the beam on
+    // the cot while the parlour's paint dies behind you. The Unlit takes the faded doorway.
+    const walk = [
+      [3.6, 10.6, -0.3, 0.1], [4.2, 9.2, 0.25, 0.0], [5.0, 8.2, -1.2, 0.2], [5.2, 7.8, -1.75, 0.35],
+      [5.1, 7.2, -1.3, 0.1], [5.0, 6.6, -0.4, 0.05], [5.0, 5.4, 0.2, 0.3], [4.0, 3.9, 0.6, 0.3], [3.0, 2.8, 0.9, 0.2], [2.1, 2.0, -1.6, 0.8],
+    ];
+    controls.placeAt(walk[0][0], walk[0][1], walk[0][2], walk[0][3]);
+    for (let w = 1; w < walk.length; w += 1) {
+      const [ax, az, ayaw, ap] = walk[w - 1];
+      const [bx, bz, byaw, bp] = walk[w];
+      for (let i = 1; i <= 36; i += 1) {
+        const t = i / 36;
+        controls.position.set(ax + (bx - ax) * t, controls.position.y, az + (bz - az) * t);
+        controls.yaw = ayaw + (byaw - ayaw) * t;
+        controls.pitch = ap + (bp - ap) * t;
+        step(1 / 30);
+      }
+    }
+    const sweep = [[-1.6, 0.85], [-2.05, 0.9], [-2.45, 0.7], [-1.75, 0.25]];
+    for (const [yaw, pitch] of sweep) {
+      controls.yaw = yaw;
+      controls.pitch = pitch;
+      for (let i = 0; i < 18; i += 1) step(1 / 30);
+    }
+    controls.yaw = -2.0;
+    controls.pitch = -0.12;
+    for (let i = 0; i < 45; i += 1) step(1 / 30);
+    // It leans out past the doorway's east jamb, its hand on the frame, a step behind the wall.
+    const jamb = { x: 5.55, z: 6.0 };
+    const to = { x: jamb.x - 2.1, z: jamb.z - 2.0 };
+    const len = Math.hypot(to.x, to.z);
+    const away = { x: to.x / len, z: to.z / len };
+    const right = { x: -away.z, z: away.x };
+    unlit.appearAt(jamb.x + away.x * 0.45 + right.x * 0.3, jamb.z + away.z * 0.45 + right.z * 0.3, 'ground');
+    unlit.pose = 1;
+    unlit.poseLocked = true;
+    unlit.active = true;
+    unlit.relocateTimer = 99;
+    step(1 / 60);
+  }
+}
+
+boot();
+window.__game = { controls, torch, battery, scene, camera, renderer, glow, unlit, director, habits, plan, pickups, game, step, setLevel, stageShot, startNight };
