@@ -8,6 +8,7 @@ import { syncTorchUniforms, torchUniforms } from './rules/half-seen-in-the-dark.
 import { HabitLearner } from './rules/threat-learns-your-habits.js';
 import { QuietThenNot } from './rules/quiet-then-not.js';
 import { NIGHTS, NightPlan } from './rules/a-reason-to-move-and-a-reason-to-stop.js';
+import { HousePlan } from './rules/sightlines-plan-a-route.js';
 import { TrustedControls } from './rules/controls-you-trust-in-the-dark.js';
 import { TheUnlit } from './threats/the-unlit-stands-where-light-faded.js';
 import { ResourceReadout } from './screens/resource-readout.js';
@@ -62,6 +63,7 @@ const pickups = new PickUps(scene);
 const hud = new ResourceReadout();
 const ends = new EndScreens();
 const title = new TitleScreen();
+const housePlan = new HousePlan();
 habits.onLearn = (id, words) => {
   hud.announceLearned(words);
   sound.sting(0.35);
@@ -98,6 +100,7 @@ document.addEventListener('keydown', (e) => {
     if (!keys.use) keys.usePressed = true;
     keys.use = true;
   }
+  if (e.code === 'KeyM') housePlan.toggle();
 });
 document.addEventListener('keyup', (e) => {
   if (e.code === 'KeyE') keys.use = false;
@@ -198,6 +201,11 @@ function reachable() {
   return null;
 }
 
+/** Tonight's errands as the house plan marks them. */
+function planGoals() {
+  return plan.def.goals.map((g, i) => ({ x: g.x, z: g.z, level: levelOfRoom(g.room), words: g.words, word: g.words.split(' · ')[0].toUpperCase(), done: i < plan.index }));
+}
+
 function levelOfRoom(id) {
   return id === 'attic' ? 'attic' : id === 'cellar' ? 'cellar' : 'ground';
 }
@@ -262,6 +270,8 @@ function step(dt) {
     const result = unlit.update(dt, player, beam, director);
     if (result === 'caught') caught(room?.name ?? 'the dark');
   }
+  if (unlit.active && unlit.level === player.level && unlit.seenTime > 0.25) housePlan.sighted('unlit', unlit.x, unlit.z, unlit.level, clock);
+  housePlan.draw({ glow, player, goals: planGoals(), learned: habits.list(), time: clock, night: plan.night, nightName: plan.def.name });
   const nearGlow = glow.floorCharge(unlit.x, unlit.z, unlit.level, 1.0);
   unlit.render(camera, Math.min(1, nearGlow * 2));
   pickups.spin(clock);
@@ -289,13 +299,14 @@ async function boot() {
   paintHouse();
   startNight(0);
   game.mode = 'title';
-  hud.show(true);
+  hud.show(false);
   title.onEnter = () => {
     title.show(false);
     sound.start();
     ends.nightCard({ night: 0, nightName: NIGHTS[0].name, newThing: 'Find Father\u2019s three notebooks, then wait by the front door for first light.', rule: 'It can only stand where your light has faded.' });
     ends.onDismiss = () => {
       ends.hide();
+      hud.show(true);
       startNight(0);
       controls.enabled = true;
       controls.lock();
@@ -313,6 +324,7 @@ async function boot() {
  */
 function stageShot(name) {
   title.show(false);
+  hud.show(true);
   startNight(0);
   game.mode = 'shot';
   if (name === 'cover') {
@@ -359,4 +371,4 @@ function stageShot(name) {
 }
 
 boot();
-window.__game = { controls, torch, battery, scene, camera, renderer, glow, unlit, director, habits, plan, pickups, game, step, setLevel, stageShot, startNight };
+window.__game = { housePlan, controls, torch, battery, scene, camera, renderer, glow, unlit, director, habits, plan, pickups, game, step, setLevel, stageShot, startNight };

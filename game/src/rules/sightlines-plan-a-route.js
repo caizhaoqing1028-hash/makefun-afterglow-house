@@ -1,0 +1,186 @@
+// Sightlines that make the player plan a route: the house plan (M). It draws Father's plan of the
+// house, every floor tile that still holds light in green (the Unlit cannot stand there), the
+// fan of what you can see from where you stand, cut off by every wall, the places you have
+// seen something, and tonight's errands. The house keeps running while you read it: the paint
+// is fading as you plan.
+import { CEILING_GUIDES, DOORS_FOR_PLAN, LEVEL_NAMES, PLAN_ROOMS, STAIR_MARKS } from './plan-of-the-house.js';
+import { SPENT } from './afterglow-fades-behind-you.js';
+
+const CSS = `
+.plan { position: fixed; inset: 0; display: none; background: rgba(1,4,3,0.95); z-index: 15; }
+.plan.show { display: block; }
+.plan canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+`;
+
+export class HousePlan {
+  constructor() {
+    const style = document.createElement('style');
+    style.textContent = CSS;
+    document.head.appendChild(style);
+    this.el = document.createElement('div');
+    this.el.className = 'plan';
+    this.canvas = document.createElement('canvas');
+    this.el.appendChild(this.canvas);
+    document.body.appendChild(this.el);
+    this.open = false;
+    this.sightings = [];
+  }
+
+  toggle(on = !this.open) {
+    this.open = on;
+    this.el.classList.toggle('show', on);
+  }
+
+  /** Notes where a thing was seen, kept for the plan (the newest twelve). */
+  sighted(kind, x, z, level, time) {
+    const last = this.sightings[this.sightings.length - 1];
+    if (last && last.kind === kind && Math.hypot(last.x - x, last.z - z) < 1.2 && time - last.time < 5) return;
+    this.sightings.push({ kind, x, z, level, time });
+    if (this.sightings.length > 12) this.sightings.shift();
+  }
+
+  /** The fan of sight from (x, z): one ray every two degrees out to the first wall or 12 m. */
+  sightFan(glow, level, x, z) {
+    const pts = [];
+    for (let a = 0; a < 360; a += 2) {
+      const r = (a * Math.PI) / 180;
+      const dx = Math.cos(r);
+      const dz = Math.sin(r);
+      let d = 0.25;
+      while (d < 12 && glow.clearLine(level, x, z, x + dx * d, z + dz * d)) d += 0.25;
+      pts.push([x + dx * d, z + dz * d]);
+    }
+    return pts;
+  }
+
+  /** Draws the plan of the player's storey, with the others in small beside it. */
+  draw({ glow, player, goals, learned, time, night, nightName }) {
+    if (!this.open) return;
+    const c = this.canvas;
+    const w = (c.width = window.innerWidth);
+    const h = (c.height = window.innerHeight);
+    const g = c.getContext('2d');
+    const scale = Math.min((w * 0.6) / 18.6, (h * 0.78) / 18.6);
+    const ox = w * 0.06;
+    const oy = h * 0.12;
+    const X = (x) => ox + x * scale;
+    const Z = (z) => oy + z * scale;
+    g.fillStyle = '#8cffc0';
+    g.font = `${Math.round(h * 0.035)}px Georgia`;
+    g.fillText(`THE HOUSE · ${LEVEL_NAMES[player.level].toUpperCase()}`, ox, oy - h * 0.045);
+    g.font = `${Math.round(h * 0.02)}px Georgia`;
+    g.fillStyle = '#9fd0b9';
+    g.fillText('GREEN: PAINT STILL HOLDING LIGHT — IT CANNOT STAND THERE', ox, oy - h * 0.015);
+
+    // Glow still held in the floor, tile by tile.
+    for (let z = 0; z < 18.5; z += 0.25) {
+      for (let x = 0; x < 18.5; x += 0.25) {
+        const charge = glow.floorCharge(x + 0.125, z + 0.125, player.level);
+        if (charge <= 0.02) continue;
+        g.fillStyle = charge >= SPENT ? `rgba(140,255,192,${0.25 + charge * 0.6})` : `rgba(140,255,192,${charge * 0.8})`;
+        g.fillRect(X(x), Z(z), scale * 0.25 + 0.5, scale * 0.25 + 0.5);
+      }
+    }
+    // What you can see from here.
+    const fan = this.sightFan(glow, player.level, player.x, player.z);
+    g.beginPath();
+    fan.forEach(([fx, fz], i) => (i ? g.lineTo(X(fx), Z(fz)) : g.moveTo(X(fx), Z(fz))));
+    g.closePath();
+    g.fillStyle = 'rgba(220,240,230,0.08)';
+    g.fill();
+    g.strokeStyle = 'rgba(220,240,230,0.35)';
+    g.setLineDash([4, 4]);
+    g.stroke();
+    g.setLineDash([]);
+
+    // Rooms, doors and stairs of this storey, in Father's ruled hand.
+    g.lineWidth = Math.max(2, scale * 0.12);
+    g.strokeStyle = '#cfe9dc';
+    g.font = `${Math.round(scale * 0.42)}px Georgia`;
+    for (const r of PLAN_ROOMS.filter((q) => q.level === player.level)) {
+      g.strokeRect(X(r.x0), Z(r.z0), (r.x1 - r.x0) * scale, (r.z1 - r.z0) * scale);
+      g.fillStyle = 'rgba(207,233,220,0.75)';
+      g.fillText(r.name.replace('The ', '').toUpperCase(), X(r.x0) + scale * 0.25, Z(r.z0) + scale * 0.6);
+    }
+    for (const d of DOORS_FOR_PLAN.filter((q) => q.level === player.level)) {
+      g.fillStyle = '#020403';
+      const half = 0.55 * scale;
+      if (d.horizontal) g.fillRect(X(d.x) - half, Z(d.z) - scale * 0.15, half * 2, scale * 0.3);
+      else g.fillRect(X(d.x) - scale * 0.15, Z(d.z) - half, scale * 0.3, half * 2);
+    }
+    for (const s of STAIR_MARKS.filter((q) => q.level === player.level)) {
+      g.strokeStyle = '#8fb9a6';
+      g.strokeRect(X(s.x) - scale * 0.3, Z(s.z) - scale * 0.3, scale * 0.6, scale * 0.6);
+      g.fillStyle = '#8fb9a6';
+      g.fillText(s.word, X(s.x) + scale * 0.4, Z(s.z) + scale * 0.15);
+    }
+    if (CEILING_GUIDES[player.level]) CEILING_GUIDES[player.level](g, X, Z, scale);
+
+    // Tonight's errands.
+    for (const goal of goals.filter((q) => q.level === player.level)) {
+      g.strokeStyle = goal.done ? 'rgba(140,255,192,0.35)' : '#e9fff4';
+      g.beginPath();
+      g.arc(X(goal.x), Z(goal.z), scale * 0.35, 0, Math.PI * 2);
+      g.stroke();
+      g.fillStyle = goal.done ? 'rgba(140,255,192,0.35)' : '#e9fff4';
+      g.fillText(goal.word, X(goal.x) + scale * 0.5, Z(goal.z) + scale * 0.15);
+    }
+    // Where things were seen, fading with time.
+    for (const s of this.sightings.filter((q) => q.level === player.level)) {
+      const age = Math.max(0, 1 - (time - s.time) / 90);
+      g.fillStyle = `rgba(0,0,0,${0.4 + age * 0.6})`;
+      g.strokeStyle = `rgba(200,230,215,${0.3 + age * 0.7})`;
+      g.beginPath();
+      g.ellipse(X(s.x), Z(s.z), scale * 0.22, scale * 0.42, 0, 0, Math.PI * 2);
+      g.fill();
+      g.stroke();
+      g.beginPath();
+      g.arc(X(s.x), Z(s.z) - scale * 0.42, scale * 0.12, 0, Math.PI * 2);
+      g.stroke();
+    }
+    // You, and where you are looking.
+    g.fillStyle = '#ffffff';
+    g.beginPath();
+    g.arc(X(player.x), Z(player.z), scale * 0.18, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = '#ffffff';
+    g.beginPath();
+    g.moveTo(X(player.x), Z(player.z));
+    g.lineTo(X(player.x + player.look.x * 1.2), Z(player.z + player.look.z * 1.2));
+    g.stroke();
+
+    // The side panel: tonight, and what it has learned of you.
+    const px = ox + 18.8 * scale + w * 0.03;
+    let py = oy;
+    g.fillStyle = '#8cffc0';
+    g.font = `${Math.round(h * 0.024)}px Georgia`;
+    g.fillText(`NIGHT ${night + 1} · ${nightName.toUpperCase()}`, px, py);
+    py += h * 0.05;
+    g.fillStyle = '#cfe9dc';
+    g.font = `${Math.round(h * 0.022)}px Georgia`;
+    for (const goal of goals) {
+      g.fillStyle = goal.done ? 'rgba(140,255,192,0.45)' : '#e9fff4';
+      g.fillText(`${goal.done ? '✓' : '○'} ${goal.words}`, px, py);
+      py += h * 0.04;
+    }
+    py += h * 0.03;
+    g.fillStyle = '#8cffc0';
+    g.fillText('IT HAS LEARNED', px, py);
+    py += h * 0.04;
+    g.fillStyle = '#e9fff4';
+    g.font = `${Math.round(h * 0.019)}px Georgia`;
+    if (!learned.length) {
+      g.fillText('nothing yet — it is watching how you use the light', px, py);
+      py += h * 0.035;
+    }
+    for (const l of learned) {
+      g.fillText(`· ${l.words}`, px, py);
+      py += h * 0.035;
+    }
+    py += h * 0.03;
+    g.fillStyle = '#6f9c88';
+    g.font = `${Math.round(h * 0.017)}px Georgia`;
+    g.fillText('8 ROOMS × 3 NIGHTS × 3 THINGS × 4 HABITS', px, py);
+    g.fillText('M TO CLOSE · THE PAINT KEEPS FADING WHILE YOU READ', px, py + h * 0.03);
+  }
+}
