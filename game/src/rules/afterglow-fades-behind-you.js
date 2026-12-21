@@ -275,6 +275,19 @@ float brushMarks(vec3 p, vec3 n) {
   float b = texture2D(uGlowMarks, p.xz * 0.34).r;
   float c = texture2D(uGlowMarks, p.xy * 0.34).r;
   return a * w.x + b * w.y + c * w.z;
+}
+float dustHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float dustNoise(vec2 p) {
+  vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(dustHash(i), dustHash(i + vec2(1.0, 0.0)), f.x), mix(dustHash(i + vec2(0.0, 1.0)), dustHash(i + vec2(1.0, 1.0)), f.x), f.y);
+}`)
+        .replace('#include <map_fragment>', `#include <map_fragment>
+{
+  // Twenty years of dust on everything that faces up: patchy on the boards, thick in drifts.
+  float up = smoothstep(0.55, 0.95, normalize(vGlowNormal).y);
+  float drift = dustNoise(vGlowPos.xz * 1.7) * 0.6 + dustNoise(vGlowPos.xz * 6.0) * 0.4;
+  float dust = up * smoothstep(0.25, 0.85, drift) * 0.42;
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.6, 0.59, 0.56), dust);
 }`)
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 {
