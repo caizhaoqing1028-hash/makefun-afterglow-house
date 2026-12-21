@@ -2,6 +2,7 @@
 // the ladder and the stair, and the attic's eaves. Read from the same floor plan the house is
 // built from, so the plan can never disagree with the walls.
 import { LEVELS, ROOMS, STAIRS, doorPoints } from '../house/house-plan.js';
+export { wayThrough } from './route-between-rooms.js';
 
 export const PLAN_ROOMS = ROOMS.map((r) => ({ name: r.name, level: r.level, x0: r.x0, x1: r.x1, z0: r.z0, z1: r.z1 }));
 

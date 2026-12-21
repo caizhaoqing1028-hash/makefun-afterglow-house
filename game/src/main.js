@@ -369,7 +369,10 @@ function step(dt) {
   moth.render(camera);
   stillOne.render(camera, controls.moving > 0.1);
   if (unlit.active && unlit.level === player.level && playerCanSee(glow, player, unlit.x, unlit.z)) housePlan.sighted('unlit', unlit.x, unlit.z, unlit.level, clock);
-  housePlan.draw({ glow, player, goals: planGoals(), learned: habits.list(), time: clock, night: plan.night, nightName: plan.def.name });
+  if (housePlan.open) {
+    const seen = pickups.items.filter((it) => it.kind !== 'goal' && game.entered.has(roomAt(it.x, it.z, it.level)?.id));
+    housePlan.draw({ glow, player, goals: planGoals(), learned: habits.list(), time: clock, night: plan.night, nightName: plan.def.name, items: seen, daubs: paint.fresh() });
+  }
   const nearGlow = glow.floorCharge(unlit.x, unlit.z, unlit.level, 1.0);
   unlit.render(camera, Math.min(1, nearGlow * 2));
   pickups.spin(clock);
@@ -462,7 +465,7 @@ function stageShot(name) {
   title.show(false);
   hud.show(true);
   if (PLAYED_SHOTS[name]) {
-    PLAYED_SHOTS[name]({ controls, torch, step, game, unlit, moth, stillOne, housePlan, startNight });
+    PLAYED_SHOTS[name]({ controls, torch, step, game, unlit, moth, stillOne, housePlan, startNight, now: () => clock });
     return;
   }
   startNight(0);

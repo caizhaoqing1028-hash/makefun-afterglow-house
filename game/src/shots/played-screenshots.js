@@ -68,7 +68,7 @@ function planShot(api) {
   // It was seen standing in the dark of the shop, where the paint had faded.
   unlit.active = true;
   unlit.appearAt(5.6, 13.2, 'ground');
-  housePlan.sighted('unlit', 5.6, 13.2, 'ground', 1);
+  housePlan.sighted('unlit', 5.6, 13.2, 'ground', api.now() - 24);
   unlit.active = false;
   housePlan.toggle(true);
   play(api, 0.2);

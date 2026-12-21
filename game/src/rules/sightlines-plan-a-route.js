@@ -55,7 +55,7 @@ export class HousePlan {
   }
 
   /** Draws the plan of the player's storey, with the others in small beside it. */
-  draw({ glow, player, goals, learned, time, night, nightName }) {
+  draw({ glow, player, goals, learned, time, night, nightName, items = [], daubs = [] }) {
     if (!this.open) return;
     const { PLAN_ROOMS, DOORS_FOR_PLAN, STAIR_MARKS, LEVEL_NAMES, CEILING_GUIDES } = this.drawing;
     const c = this.canvas;
@@ -139,6 +139,53 @@ export class HousePlan {
       g.beginPath();
       g.arc(X(s.x), Z(s.z) - scale * 0.42, scale * 0.12, 0, Math.PI * 2);
       g.stroke();
+      g.fillStyle = `rgba(200,230,215,${0.4 + age * 0.6})`;
+      g.font = `${Math.round(scale * 0.34)}px Georgia`;
+      g.fillText(`SEEN ${Math.max(1, Math.round(time - s.time))}s AGO`, X(s.x) + scale * 0.35, Z(s.z) + scale * 0.1);
+    }
+    // Wet paint you daubed, and what you have seen lying about: batteries, tins of paint.
+    for (const d of daubs.filter((q) => q.level === player.level)) {
+      g.strokeStyle = '#8cffc0';
+      g.lineWidth = 2;
+      g.beginPath();
+      g.arc(X(d.x), Z(d.z), scale * 0.8, 0, Math.PI * 2);
+      g.stroke();
+      g.fillStyle = '#b8ffd8';
+      g.font = `${Math.round(scale * 0.34)}px Georgia`;
+      g.fillText(`WET ${Math.ceil(d.left)}s`, X(d.x) + scale * 0.9, Z(d.z));
+    }
+    g.font = `${Math.round(scale * 0.5)}px Georgia`;
+    for (const it of items.filter((q) => q.level === player.level)) {
+      g.fillStyle = it.kind === 'paint' ? '#8cffc0' : '#e9fff4';
+      g.fillText(it.kind === 'paint' ? '◆' : '▮', X(it.x) - scale * 0.15, Z(it.z) + scale * 0.18);
+    }
+    // The way to tonight's next errand, door by door (and up or down the stair).
+    const next = goals.find((q) => !q.done);
+    const way = next && this.drawing.wayThrough ? this.drawing.wayThrough(player, next) : null;
+    if (way) {
+      g.strokeStyle = '#e9fff4';
+      g.lineWidth = Math.max(2, scale * 0.08);
+      g.setLineDash([scale * 0.3, scale * 0.22]);
+      g.beginPath();
+      let drawing = false;
+      for (const p of way) {
+        if (p.level !== player.level) {
+          drawing = false;
+          continue;
+        }
+        if (drawing) g.lineTo(X(p.x), Z(p.z));
+        else g.moveTo(X(p.x), Z(p.z));
+        drawing = true;
+        if (p.stair) break;
+      }
+      g.stroke();
+      g.setLineDash([]);
+      const end = way.find((p) => p.stair && p.level === player.level) ?? way[way.length - 1];
+      if (end.level === player.level) {
+        g.fillStyle = '#e9fff4';
+        g.font = `${Math.round(scale * 0.38)}px Georgia`;
+        g.fillText(end.stair ? `THE WAY: ${next.level === 'attic' ? 'UP' : next.level === 'cellar' ? 'DOWN' : 'BACK'} HERE` : 'THE WAY', X(end.x) + scale * 0.5, Z(end.z) - scale * 0.5);
+      }
     }
     // You, and where you are looking.
     g.fillStyle = '#ffffff';
@@ -184,5 +231,48 @@ export class HousePlan {
     g.font = `${Math.round(h * 0.017)}px Georgia`;
     g.fillText('8 ROOMS × 3 NIGHTS × 3 THINGS × 4 HABITS', px, py);
     g.fillText('M TO CLOSE · THE PAINT KEEPS FADING WHILE YOU READ', px, py + h * 0.03);
+    // The other storeys, small: their rooms, the glow still held there, errands and sightings.
+    const others = Object.keys(LEVEL_NAMES).filter((lv) => lv !== player.level);
+    const box = Math.min((w - px - w * 0.04) / 2 - 16, h - (py + h * 0.08) - h * 0.04);
+    others.forEach((lv, i) => {
+      const rooms = PLAN_ROOMS.filter((r) => r.level === lv);
+      if (!rooms.length || box < 60) return;
+      const minX = Math.min(...rooms.map((r) => r.x0));
+      const minZ = Math.min(...rooms.map((r) => r.z0));
+      const span = Math.max(...rooms.map((r) => Math.max(r.x1 - minX, r.z1 - minZ)));
+      const k = box / span;
+      const bx = px + i * (box + 24);
+      const by = py + h * 0.09;
+      const x = (v) => bx + (v - minX) * k;
+      const z = (v) => by + (v - minZ) * k;
+      for (let tz = minZ; tz < minZ + span; tz += 0.5) {
+        for (let tx = minX; tx < minX + span; tx += 0.5) {
+          const c = glow.floorCharge(tx + 0.25, tz + 0.25, lv);
+          if (c <= 0.02) continue;
+          g.fillStyle = `rgba(140,255,192,${0.2 + c * 0.6})`;
+          g.fillRect(x(tx), z(tz), k * 0.5 + 0.5, k * 0.5 + 0.5);
+        }
+      }
+      g.strokeStyle = '#8fb9a6';
+      g.lineWidth = 1.5;
+      for (const r of rooms) g.strokeRect(x(r.x0), z(r.z0), (r.x1 - r.x0) * k, (r.z1 - r.z0) * k);
+      for (const goal of goals.filter((q) => q.level === lv && !q.done)) {
+        g.strokeStyle = '#e9fff4';
+        g.beginPath();
+        g.arc(x(goal.x), z(goal.z), 5, 0, Math.PI * 2);
+        g.stroke();
+      }
+      for (const s of this.sightings.filter((q) => q.level === lv)) {
+        g.fillStyle = '#000';
+        g.strokeStyle = '#cfe9dc';
+        g.beginPath();
+        g.ellipse(x(s.x), z(s.z), 3, 6, 0, 0, Math.PI * 2);
+        g.fill();
+        g.stroke();
+      }
+      g.fillStyle = '#8cffc0';
+      g.font = `${Math.round(h * 0.018)}px Georgia`;
+      g.fillText(LEVEL_NAMES[lv].toUpperCase(), bx, by - 8);
+    });
   }
 }

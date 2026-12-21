@@ -55,3 +55,25 @@ export function linksOf(roomId) {
 }
 
 export { DOORS };
+
+/**
+ * The way through the house from one point to another, as points to walk to: every door or
+ * stair on the way (a stair gives its foot and where it comes out), then the place itself.
+ * Each point carries its storey. Null if there is no way.
+ */
+export function wayThrough(from, to) {
+  const a = roomAt(from.x, from.z, from.level);
+  const b = roomAt(to.x, to.z, to.level);
+  if (!a || !b) return null;
+  const path = roomPath(a.id, b.id);
+  if (!path) return null;
+  const levelOfRoom = (id) => ROOMS.find((r) => r.id === id).level;
+  const points = [{ x: from.x, z: from.z, level: from.level }];
+  for (let i = 0; i + 1 < path.length; i += 1) {
+    const link = LINKS.get(path[i]).find((l) => l.to === path[i + 1]);
+    points.push({ x: link.x, z: link.z, level: levelOfRoom(path[i]), stair: link.kind === 'stair' });
+    if (link.kind === 'stair') points.push({ x: link.exitX, z: link.exitZ, level: levelOfRoom(path[i + 1]) });
+  }
+  points.push({ x: to.x, z: to.z, level: to.level });
+  return points;
+}
