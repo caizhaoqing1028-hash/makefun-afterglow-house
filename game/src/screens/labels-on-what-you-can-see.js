@@ -23,8 +23,18 @@ const toScreen = (v, dx, dy) => ({ sx: ((v.x + 1) / 2) * window.innerWidth + dx,
  * the four threats, `levels` the storeys' floor heights, `sideLearned` whether it has learned the
  * side you leave dark.
  */
-export function labelWhatYouCanSee({ camera, glow, player, levels, things, sideLearned, teach = true }) {
+export function labelWhatYouCanSee({ camera, glow, player, levels, things, sideLearned, teach = true, daubs = [] }) {
   const seen = [];
+  // Father's paint, daubed and still wet: what it is for, and how long it lasts.
+  for (const d of daubs) {
+    if (d.level !== player.level) continue;
+    const dist = Math.hypot(d.x - player.x, d.z - player.z);
+    if (dist > 7) continue;
+    const v = new THREE.Vector3(d.x, levels[d.level].floor, d.z).project(camera);
+    if (v.z > 1 || Math.abs(v.x) > 0.85 || v.y < -1.05 || v.y > 0.85) continue;
+    v.y = Math.max(v.y, -0.78);
+    seen.push({ name: "FATHER'S PAINT", rule: `the Moth drinks this, not your torch · wet ${Math.ceil(d.left)} s`, distance: dist, lit: true, ...toScreen(v, 14, -40) });
+  }
   for (const [t, name, rule, head] of thingLabels(things, sideLearned)) {
     if (!t.active || t.level !== player.level) continue;
     const d = Math.hypot(t.x - player.x, t.z - player.z);
@@ -38,7 +48,7 @@ export function labelWhatYouCanSee({ camera, glow, player, levels, things, sideL
   }
   // The rule itself, where you can see it: the brightest charged floor in view, unless a thing
   // is already close (then that is what you look at).
-  if (!teach || seen.some((t) => t.distance < 3)) return seen;
+  if (!teach || seen.some((t) => !t.lit && t.distance < 3)) return seen;
   const ahead = camera.getWorldDirection(new THREE.Vector3());
   const flat = Math.hypot(ahead.x, ahead.z) || 1;
   let lit = null;

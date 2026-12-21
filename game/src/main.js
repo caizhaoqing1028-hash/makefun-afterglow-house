@@ -449,7 +449,7 @@ function step(dt) {
   }
   game.pulse += ((70 + 40 * Math.min(1, director.pressure) + 55 * near) - game.pulse) * Math.min(1, dt * 1.5);
   // Labels on what you can see of the things in the dark, and the plan in the corner.
-  const seen = labelWhatYouCanSee({ camera, glow, player, levels: LEVELS, things: { unlit, moth, listener, stillOne }, sideLearned: habits.learned.has('unlitSide'), teach: plan.night === 0 });
+  const seen = labelWhatYouCanSee({ camera, glow, player, levels: LEVELS, things: { unlit, moth, listener, stillOne }, sideLearned: habits.learned.has('unlitSide'), teach: plan.night === 0, daubs: paint.fresh() });
   hud.tagThings(seen);
   housePlan.drawMini(hud.mini, { glow, player, goals: planGoals(), time: clock });
   hud.update(dt, { learned: habits.list(), pulse: game.pulse, noise: listener.noise, battery, torch, paint, glowAround, night: plan.night, nightName: plan.def.name, roomName: room?.name ?? '', goal: plan.goalText(), prompt: reach?.words });

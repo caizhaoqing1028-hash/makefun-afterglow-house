@@ -189,13 +189,20 @@ function mothShot(api) {
   unlit.active = false;
   listener.active = false;
   walk(api, [[9.0, 15.0], [12.4, 15.0], [13.2, 16.7]]);
-  api.controls.yaw = Math.atan2(-(15.5 - api.controls.position.x), -(10.0 - api.controls.position.z));
-  for (let i = 0; i < 120 && Math.hypot(moth.x - api.controls.position.x, moth.z - api.controls.position.z) > 2.2; i += 1) {
-    api.controls.yaw = Math.atan2(-(moth.x - api.controls.position.x), -(moth.z - api.controls.position.z));
-    play(api, 0.25, { pitch: 0.12 });
+  // A tin of Father's paint daubed on the boards ahead, then two steps back: the Moth leaves the
+  // torch for the brighter glow and comes down to drink it.
+  const toward = (x, z) => Math.atan2(-(x - api.controls.position.x), -(z - api.controls.position.z));
+  api.controls.yaw = toward(14.3, 14.6);
+  play(api, 0.3, { pitch: -0.45 });
+  const at = { x: api.controls.position.x - Math.sin(api.controls.yaw) * 1.1, z: api.controls.position.z - Math.cos(api.controls.yaw) * 1.1 };
+  api.daub();
+  play(api, 0.9, { keys: ['KeyS'], pitch: -0.3 });
+  for (let i = 0; i < 100 && Math.hypot(moth.x - at.x, moth.z - at.z) > 1.3; i += 1) {
+    api.controls.yaw = toward(at.x, at.z);
+    play(api, 0.25, { pitch: -0.22 });
   }
-  api.controls.yaw = Math.atan2(-(moth.x - api.controls.position.x), -(moth.z - api.controls.position.z)) + 0.1;
-  play(api, 0.15, { pitch: 0.14 });
+  api.controls.yaw = toward((at.x + moth.x) / 2, (at.z + moth.z) / 2);
+  play(api, 0.15, { pitch: -0.2 });
   freeze(api);
 }
 
