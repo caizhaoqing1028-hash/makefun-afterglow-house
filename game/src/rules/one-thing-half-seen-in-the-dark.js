@@ -176,6 +176,7 @@ float vnoise(vec3 x) {
       shroud.renderOrder = 4;
       shroud.frustumCulled = false;
       this.mesh.add(shroud);
+      this.shroud = shroud;
     }
     this.mesh.frustumCulled = false;
     this.pose = 0;
@@ -193,6 +194,18 @@ float vnoise(vec3 x) {
     this.mesh.position.set(x, y, z);
     this.mesh.rotation.set(0, Math.atan2(camera.position.x - x, camera.position.z - z), 0);
     this.uniforms.uTime.value = time;
+    if (this.shroud) {
+      // The haze goes as the beam burns the figure away, the same way and at the same light.
+      const u = this.uniforms;
+      const dx = x - u.uTorchPos.value.x;
+      const dy = y + 1.2 - u.uTorchPos.value.y;
+      const dz = z - u.uTorchPos.value.z;
+      const d = Math.hypot(dx, dy, dz) || 1;
+      const cosA = (dx * u.uTorchDir.value.x + dy * u.uTorchDir.value.y + dz * u.uTorchDir.value.z) / d;
+      const t = Math.min(1, Math.max(0, (cosA - u.uTorchCos.value) / ((1 - u.uTorchCos.value) * 0.5)));
+      const lux = (u.uTorchCandela.value * 0.176 * t * t * (3 - 2 * t)) / Math.max(0.25, d * d);
+      this.shroud.material.opacity = 0.32 * Math.min(1, Math.max(0, 1 - (lux - 0.15) / 1.25));
+    }
   }
 }
 
