@@ -9,7 +9,7 @@ import { HabitLearner } from './rules/a-threat-that-changes-as-it-is-learned.js'
 import { HousePlan } from './rules/sightlines-plan-a-route.js';
 import { NIGHTS, NightPlan } from './rules/a-reason-to-move-and-a-reason-to-stop.js';
 import { playerCanSee } from './rules/corners-hide-what-is-around-them.js';
-import { QuietThenNot } from './rules/a-frame-quiet-and-then-not.js';
+import { QuietThenNot, TheLunge } from './rules/a-frame-quiet-and-then-not.js';
 import { TrustedControls } from './rules/controls-you-trust-in-the-dark.js';
 import { OneColourGrade, PALETTE } from './rules/one-colour-in-the-dark.js';
 import { RoomsThatChange } from './rules/rooms-lived-in-then-abandoned.js';
@@ -72,6 +72,11 @@ const torch = new TorchBeam(camera, scene);
 const battery = new TorchBattery(torch);
 const habits = new HabitLearner();
 const director = new QuietThenNot(sound);
+const lunge = new TheLunge(scene);
+const LUNGE_FACES = {
+  unlit: { texture: new THREE.TextureLoader().load('./assets/figures/unlit-face.png', (t) => (t.colorSpace = THREE.SRGBColorSpace)), aspect: 1.5 },
+  still: { texture: new THREE.TextureLoader().load('./assets/figures/still-reaching.png', (t) => (t.colorSpace = THREE.SRGBColorSpace)), aspect: 0.375 },
+};
 const plan = new NightPlan();
 const beamUniforms = torchUniforms();
 const unlit = new TheUnlit({ glow, torch, sound, habits, torchUniforms: beamUniforms });
@@ -187,10 +192,18 @@ const CAUGHT_BY = {
 };
 
 function caught(roomName, by = 'unlit') {
-  game.mode = 'dead';
+  // First its face, in yours; the death card once the lunge is over.
+  game.mode = 'lunge';
   controls.enabled = false;
   document.exitPointerLock?.();
   sound.sting(1);
+  sound.clockStop?.(camera.position);
+  lunge.start(LUNGE_FACES[by].texture, LUNGE_FACES[by].aspect);
+  game.afterLunge = () => showCaught(roomName, by);
+}
+
+function showCaught(roomName, by) {
+  game.mode = 'dead';
   const how = CAUGHT_BY[by];
   ends.caught({ night: plan.night, nightName: plan.def.name, headline: how.headline, line: how.line(roomName.toLowerCase()), stats: stats(), learned: habits.list(), figureUrl: how.figure });
   ends.onDismiss = () => {
@@ -331,7 +344,7 @@ function step(dt) {
   const r = game.rooms;
   const danger = unlit.active && unlit.level === 'ground' && game.mode === 'play' ? unlit : null;
   r.shop?.clocks.update(dt, danger, player.level === 'ground' ? player : null);
-  r.reflect?.(player, unlit, camera);
+  if (game.mode === 'play') r.reflect?.(player, unlit, camera, plan.night, dt);
   r.sheets?.(camera, clock);
   if (r.attic) rockTheChair(r.attic, dt, stillOne.active && stillOne.level === 'attic' && controls.moving > 0.1);
   if (r.cellar) cellarBulb(r.cellar, dt);
@@ -353,6 +366,7 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   if (running && game.mode === 'play') step(dt);
+  if (game.mode === 'lunge' && lunge.update(dt, camera)) game.afterLunge();
   grade.render(scene, camera, clock, Math.min(1, director.pressure));
   requestAnimationFrame(frame);
 }
@@ -374,7 +388,7 @@ async function boot() {
   r.attic = dressAttic(groupOf('attic'), colliders);
   r.cellar = dressCellar(groupOf('cellar'), colliders);
   r.passages = dressPassages(groupOf('hall'), colliders);
-  r.reflect = glassReflection(scene, unlit.figure);
+  r.reflect = glassReflection(scene, unlit.figure, sound);
   r.sheets = sheetedShapes(scene, beamUniforms);
   roomChanges.register('nursery', (n) => {
     nurseryOnNight(r.nursery, n);
@@ -482,4 +496,4 @@ function stageShot(name) {
 }
 
 boot();
-window.__game = { moth, stillOne, housePlan, controls, torch, battery, scene, camera, renderer, glow, unlit, director, habits, plan, pickups, game, step, setLevel, stageShot, startNight };
+window.__game = { caught, lunge, moth, stillOne, housePlan, controls, torch, battery, scene, camera, renderer, glow, unlit, director, habits, plan, pickups, game, step, setLevel, stageShot, startNight };

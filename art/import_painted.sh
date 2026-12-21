@@ -72,3 +72,5 @@ portrait B06c_portrait_hand.jpg portrait-hand
 if [ -f "$SRC/B09_plan_paper.jpg" ]; then ffmpeg -v error -y -i "$SRC/B09_plan_paper.jpg" -vf "scale=1152:768:flags=lanczos" -q:v 4 "$P/plan-paper.jpg" && echo "picture plan-paper"; fi
 if [ -f "$SRC/B10_house_night.jpg" ]; then ffmpeg -v error -y -i "$SRC/B10_house_night.jpg" -vf "scale=1280:-1:flags=lanczos" -q:v 4 "$P/house-night.jpg" && echo "picture house-night"; fi
 if [ -f "$SRC/B07_clock_dials.png" ]; then ffmpeg -v error -y -i "$SRC/B07_clock_dials.png" -vf "scale=768:768:flags=lanczos" -q:v 3 "$P/clock-dials.jpg" && echo "picture clock-dials"; fi
+# The third batch: the Unlit's face, close, for the moment it catches you.
+if [ -f "$SRC/C01_unlit_face_close.png" ]; then ffmpeg -v error -y -i "$SRC/C01_unlit_face_close.png" -vf "scale=1152:768:flags=lanczos,format=rgba" "$F/unlit-face.png" && echo "figure unlit-face"; fi

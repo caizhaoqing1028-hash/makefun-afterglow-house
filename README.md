@@ -4,7 +4,8 @@
 [![rank](https://make.fun/badge/best-horror-game-20261220-1600/caizhaoqing1028-hash/makefun-afterglow-house/rank.svg)](https://make.fun/c/best-horror-game-20261220-1600)
 [![reward](https://make.fun/badge/best-horror-game-20261220-1600/caizhaoqing1028-hash/makefun-afterglow-house/reward.svg)](https://make.fun/c/best-horror-game-20261220-1600)
 
-**It can only stand where your light has faded.**
+**It can only stand where your light has faded.** An entry to the make.fun bounty
+[Best horror game](https://make.fun/bounty/best-horror-game-20261220-1600).
 
 A first-person horror game for the desktop browser, keyboard and mouse. Aurel Merrow painted
 every wall of his house with the luminous paint he used on clock dials, so his daughter would

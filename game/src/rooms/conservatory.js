@@ -35,14 +35,44 @@ export function conservatoryOnNight(parts, night) {
  * the Unlit stands behind them, a faint copy of its card shows mirrored in the pane ahead.
  * `figure` is the Unlit's HalfSeenFigure; returns the update function.
  */
-export function glassReflection(scene, figure) {
+export function glassReflection(scene, figure, sound) {
   const room = roomById('conservatory');
   const ghost = new THREE.Mesh(figure.geometry, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, color: 0x9ab7aa, fog: false }));
   ghost.visible = false;
   ghost.renderOrder = 3;
   scene.add(ghost);
-  return (player, unlit, camera) => {
+  // Once a night, the first time you stand looking out through the glass, it is standing
+  // against the pane in front of you, for a third of a second.
+  const outside = new THREE.Mesh(figure.geometry, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, color: 0xb9c9c0, fog: false }));
+  new THREE.TextureLoader().load('./assets/figures/unlit-standing.png', (t) => {
+    t.colorSpace = THREE.SRGBColorSpace;
+    outside.material.map = t;
+    outside.material.needsUpdate = true;
+  });
+  outside.visible = false;
+  outside.renderOrder = 4;
+  scene.add(outside);
+  const flash = { night: -1, looking: 0, showing: 0 };
+  return (player, unlit, camera, night = 0, dt = 1 / 60) => {
     ghost.visible = false;
+    if (flash.showing > 0) {
+      flash.showing -= dt;
+      outside.visible = flash.showing > 0;
+    }
+    const insideRoom = player.level === 'ground' && player.x > room.x0 && player.x < room.x1 && player.z > room.z0 && player.z < room.z1;
+    const atGlass = insideRoom && ((-player.look.z > 0.8 && player.z - room.z0 < 3.2) || (player.look.x > 0.8 && room.x1 - player.x < 3.2));
+    flash.looking = atGlass ? flash.looking + dt : 0;
+    if (flash.night !== night && flash.looking > 1.5) {
+      flash.night = night;
+      flash.showing = 0.33;
+      const north = -player.look.z > 0.8;
+      const x = north ? player.x + player.look.x * 2 : room.x1 - 0.25;
+      const z = north ? room.z0 + 0.25 : player.z + player.look.z * 2;
+      outside.position.set(x, LEVELS.ground.floor, z);
+      outside.rotation.y = Math.atan2(camera.position.x - x, camera.position.z - z);
+      outside.visible = true;
+      sound?.sting(0.7);
+    }
     if (!unlit.active || player.level !== 'ground' || unlit.level !== 'ground') return;
     const inside = (p) => p.x > room.x0 && p.x < room.x1 && p.z > room.z0 && p.z < room.z1;
     if (!inside(player)) return;
