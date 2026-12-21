@@ -158,6 +158,10 @@ function paintShot(api) {
 /** Caught on the third night in the attic: walking toward the sheets while one of them walks to meet you. */
 function stillShot(api) {
   const { unlit, moth, listener, stillOne, startNight } = api;
+  // The first night's opening half minute first: what it learned then, it still knows.
+  startNight(0);
+  aFirstHalfMinute(api);
+  api.game.mode = 'play';
   startNight(2);
   unlit.active = false;
   moth.active = false;
