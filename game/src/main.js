@@ -317,6 +317,33 @@ function daubAhead() {
   }
 }
 
+// Your eyes adapt: a beam thrown on something close blinds you a little, so the frame's exposure
+// eases down as the nearest thing the torch falls on comes nearer, and back up as it goes.
+const BASE_EXPOSURE = renderer.toneMappingExposure;
+const sightRay = new THREE.Raycaster(undefined, undefined, 0.05, 6);
+let eyeTick = 0;
+let eyeTarget = BASE_EXPOSURE;
+function adaptEyes(dt) {
+  // A posed screenshot is the look after a moment's adjusting.
+  if (game.mode === 'shot') {
+    renderer.toneMappingExposure = BASE_EXPOSURE;
+    return;
+  }
+  eyeTick += 1;
+  if (eyeTick % 4 === 0) {
+    const room = roomAt(player.x, player.z, player.level);
+    const group = room && house.roomGroups.get(room.id);
+    let near = 6;
+    if (group && torch.on) {
+      sightRay.set(beamPos, beamDir);
+      const hit = sightRay.intersectObject(group, true).find((h) => h.object.isMesh && h.object.visible && !h.object.material.transparent);
+      if (hit) near = hit.distance;
+    }
+    eyeTarget = BASE_EXPOSURE * Math.min(1, Math.max(0.3, (near / 1.3) ** 2));
+  }
+  renderer.toneMappingExposure += (eyeTarget - renderer.toneMappingExposure) * Math.min(1, dt * 2.5);
+}
+
 /** Moves tonight's plan on, and lets the house answer a finished errand. */
 function advance(dt, how) {
   const before = plan.goal;
@@ -361,6 +388,7 @@ function step(dt) {
   syncTorchUniforms(beamUniforms, torch, beamPos, beamDir);
   dust.update(dt, camera, window.innerHeight);
   glow.chargeFromBeam(torch, beamPos, beamDir, player.level, dt);
+  adaptEyes(dt);
   glow.fade(dt);
   paint.update(dt, (x, y, z, r, level) => glow.glowPatch(x, y, z, r, level));
   moth.lures = paint.fresh();
