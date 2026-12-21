@@ -6,12 +6,12 @@
 
 const CSS = `
 .hud { position: fixed; inset: 0; pointer-events: none; font-family: Georgia, 'Times New Roman', serif; color: #cfeee0; text-shadow: 0 0 6px #000, 0 0 2px #000; }
-.hud .panel { position: absolute; left: 22px; top: 86px; padding: 12px 16px 12px 14px; background: rgba(2,6,5,0.55); border-left: 3px solid #8cffc0; min-width: 270px; }
-.hud .row { display: flex; align-items: center; gap: 10px; font-size: 20px; letter-spacing: 1px; margin: 3px 0; }
-.hud .label { width: 118px; font-size: 14px; letter-spacing: 3px; color: #8fb9a6; }
-.hud .bar { position: relative; width: 150px; height: 14px; border: 1px solid #8cffc0; }
+.hud .panel { position: absolute; left: 22px; top: 86px; padding: 9px 13px 9px 12px; background: rgba(2,6,5,0.42); border-left: 3px solid #8cffc0; min-width: 230px; }
+.hud .row { display: flex; align-items: center; gap: 9px; font-size: 17px; letter-spacing: 1px; margin: 2px 0; }
+.hud .label { width: 100px; font-size: 12.5px; letter-spacing: 3px; color: #8fb9a6; }
+.hud .bar { position: relative; width: 124px; height: 12px; border: 1px solid #8cffc0; }
 .hud .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: #8cffc0; box-shadow: 0 0 10px #8cffc0; }
-.hud .big { font-size: 26px; font-weight: bold; color: #e9fff4; }
+.hud .big { font-size: 22px; font-weight: bold; color: #e9fff4; }
 .hud .where { position: absolute; left: 24px; bottom: 18px; font-size: 18px; letter-spacing: 3px; color: #a8cbbb; }
 .hud .goal { position: absolute; right: 26px; top: 88px; max-width: 440px; text-align: right; font-size: 19px; color: #cfeee0; letter-spacing: 1px; }
 .hud .goal b { display: block; font-size: 14px; letter-spacing: 4px; color: #8cffc0; margin-bottom: 4px; }
