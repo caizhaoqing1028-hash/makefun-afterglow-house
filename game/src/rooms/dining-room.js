@@ -6,7 +6,7 @@
 // as if someone got up from the table to meet you.
 import { LEVELS, roomById } from '../house/house-plan.js';
 import { furnisher, placePiece } from './furniture-catalogue.js';
-import { DAMP, cobwebs, fallenPlaster, peelingStrip, roomCorners, scatterPapers, stainWall } from './wear-and-decay.js';
+import { DAMP, brokenChina, cobwebs, fallenPlaster, peelingStrip, roomCorners, scatterPapers, stainWall } from './wear-and-decay.js';
 
 export const DINING_MODELS = ['dining_table', 'dining_chair', 'sideboard', 'wardrobe', 'place_setting', 'tureen', 'candlestick', 'chandelier'];
 
@@ -61,6 +61,8 @@ export function dressDiningRoom(group, colliders) {
   scatterPapers(group, { x0: 15.5, x1: 17.4, z0: 10.5, z1: 12.0 }, y, 4, 23);
   fallenPlaster(group, { x0: 16.6, x1: 17.8, z0: 16.4, z1: 17.8 }, y, 25);
   peelingStrip(group, room.x1 - 0.08, y + 2.0, 13.2, 'east', 0.5, 1.0);
+  // A place that was knocked off the table: the plate and cup in pieces by the table's foot.
+  brokenChina(group, { x0: 13.4, x1: 14.3, z0: 15.0, z1: 15.7 }, y, 41);
   return { settings, pulled, headChair: group.children.find((c) => c.name === 'dining_chair' && Math.abs(c.position.z - head.z) < 0.01) };
 }
 

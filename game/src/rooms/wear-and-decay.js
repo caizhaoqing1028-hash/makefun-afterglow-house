@@ -292,3 +292,27 @@ export function peelingStrip(group, x, y, z, facing, w = 0.5, h = 1.1) {
   group.add(mesh);
   return mesh;
 }
+
+/** Plates and cups knocked down and broken: pale shards of china over an area of floor. */
+export function brokenChina(group, { x0, x1, z0, z1 }, y, seed, n = 18) {
+  const rnd = seeded(seed);
+  const mat = new THREE.MeshStandardMaterial({ color: 0xe8e6de, roughness: 0.35, metalness: 0 });
+  const rim = new THREE.MeshStandardMaterial({ color: 0x5f8f7a, roughness: 0.4, metalness: 0 });
+  for (let i = 0; i < n; i += 1) {
+    const s = 0.02 + rnd() * 0.06;
+    const shape = new THREE.Shape();
+    const k = 3 + Math.floor(rnd() * 3);
+    for (let j = 0; j < k; j += 1) {
+      const a = (j / k) * Math.PI * 2 + rnd() * 0.8;
+      const r = s * (0.5 + rnd() * 0.8);
+      if (j === 0) shape.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+      else shape.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    const shard = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 0.004, bevelEnabled: false }), rnd() < 0.25 ? rim : mat);
+    shard.rotation.set(-Math.PI / 2 + (rnd() - 0.5) * 0.3, 0, rnd() * Math.PI * 2);
+    shard.position.set(x0 + rnd() * (x1 - x0), y + 0.003, z0 + rnd() * (z1 - z0));
+    shard.castShadow = true;
+    shard.userData.unpainted = true;
+    group.add(shard);
+  }
+}
