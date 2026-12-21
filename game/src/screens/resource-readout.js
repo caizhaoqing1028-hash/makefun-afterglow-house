@@ -24,6 +24,7 @@ const CSS = `
 .hud .keystrip { position: absolute; right: 22px; bottom: 16px; font-size: 12px; letter-spacing: 1px; color: #8fb9a6; }
 .hud .keystrip b { color: #e9fff4; font-weight: normal; border: 1px solid #4b7a66; padding: 0 4px; margin: 0 2px; }
 @media (max-width: 1240px) { .hud .where { bottom: 40px; font-size: 15px; } .hud .mini { width: 170px; height: 170px; } .hud .learned { font-size: 22px; max-width: 70vw; white-space: normal; } }
+.hud.minimal .panel, .hud.minimal .goal, .hud.minimal .rule, .hud.minimal .mini, .hud.minimal .keystrip { display: none; }
 .hud .tag { position: absolute; padding: 4px 10px 5px 11px; border-left: 2px solid #8cffc0; background: rgba(0,0,0,0.62); font-size: 17px; letter-spacing: 1px; color: #e2fff1; white-space: nowrap; }
 .hud .tag b { color: #8cffc0; font-weight: normal; letter-spacing: 3px; }
 .hud .tag small { display: block; font-size: 14px; color: #bfe0d0; letter-spacing: 0.5px; }
@@ -58,7 +59,7 @@ export class ResourceReadout {
       <div class="prompt" data-k="prompt"></div>
       <div class="reticle"></div>
       <canvas class="mini" width="210" height="210"></canvas>
-      <div class="keystrip"><b>WASD</b> walk <b>CTRL</b> creep <b>F</b> torch <b>RMB</b> narrow <b>Q</b> paint <b>E</b> take · hide <b>M</b> plan</div>
+      <div class="keystrip"><b>WASD</b> walk <b>CTRL</b> creep <b>F</b> torch <b>RMB</b> narrow <b>Q</b> paint <b>E</b> take · hide <b>M</b> plan <b>H</b> readout</div>
       <div data-k="tags"></div>`;
     document.body.appendChild(this.root);
     this.k = {};
@@ -81,6 +82,11 @@ export class ResourceReadout {
 
   show(on) {
     this.root.style.display = on ? '' : 'none';
+  }
+
+  /** H: the frame to yourself, only the labels on what you can see and where you are. */
+  toggleMinimal() {
+    this.root.classList.toggle('minimal');
   }
 
   update(dt, { noise = 0, pulse = 72, battery, torch, paint, glowAround, night, nightName, roomName, goal, prompt, learned = [] }) {

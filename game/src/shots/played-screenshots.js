@@ -176,6 +176,7 @@ function stillShot(api) {
   stillOne.z = 5.0;
   walk(api, [[7.4, 5.4]]);
   for (let i = 0; i < 12 && api.game.mode === 'play'; i += 1) play(api, 1, { keys: ['KeyW'], toward: [stillOne.x, stillOne.z] });
+  if (api.game.mode === 'play') document.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyH' }));
   while (api.game.mode === 'lunge') if (api.lunge.update(1 / FPS, api.camera)) api.game.afterLunge();
 }
 
@@ -206,6 +207,7 @@ function mothShot(api) {
     play(api, 0.25, { pitch: -0.22 });
   }
   api.controls.yaw = toward((at.x + moth.x) / 2, (at.z + moth.z) / 2);
+  document.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyH' }));
   play(api, 0.15, { pitch: -0.2 });
   freeze(api);
 }

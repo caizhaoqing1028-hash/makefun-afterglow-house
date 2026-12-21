@@ -155,6 +155,7 @@ document.addEventListener('keydown', (e) => {
     keys.use = true;
   }
   if (e.code === 'KeyM') housePlan.toggle();
+  if (e.code === 'KeyH') hud.toggleMinimal();
   if (e.code === 'KeyQ') daubAhead();
 });
 document.addEventListener('keyup', (e) => {

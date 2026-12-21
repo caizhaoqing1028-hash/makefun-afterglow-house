@@ -26,7 +26,7 @@ export class TitleScreen {
       <div class="story">Father painted every wall of the house with luminous paint, so that Ivy would never be in the dark.
         Shine the torch and the paint drinks the light, then gives it back as a green glow that slowly dies.
         Something tall lives in the house. It cannot step where the paint still glows. Three more things came after it.</div>
-      <div class="keys"><span><b>WASD</b> walk</span><span><b>MOUSE</b> look · drag · <b>← →</b></span><span><b>F</b> torch on and off</span><span><b>RIGHT MOUSE</b> narrow the beam</span><span><b>SHIFT</b> hurry · <b>CTRL</b> creep</span><span><b>E</b> take · hold · hide</span><span><b>R</b> change battery</span><span><b>Q</b> daub paint</span><span><b>M</b> the house plan</span></div>
+      <div class="keys"><span><b>WASD</b> walk</span><span><b>MOUSE</b> look · drag · <b>← →</b></span><span><b>F</b> torch on and off</span><span><b>RIGHT MOUSE</b> narrow the beam</span><span><b>SHIFT</b> hurry · <b>CTRL</b> creep</span><span><b>E</b> take · hold · hide</span><span><b>R</b> change battery</span><span><b>Q</b> daub paint</span><span><b>M</b> the house plan</span><span><b>H</b> hide the readout</span></div>
       <div class="go">CLICK TO GO IN</div>
       <div class="scale">13 ROOMS × 3 NIGHTS × 4 THINGS IN THE DARK × 4 HABITS IT LEARNS</div>`;
     document.body.appendChild(this.el);
