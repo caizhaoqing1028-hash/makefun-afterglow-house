@@ -277,4 +277,75 @@ export class HousePlan {
       g.fillText(LEVEL_NAMES[lv].toUpperCase(), bx, by - 8);
     });
   }
+
+  /**
+   * The plan in the corner of your eye: the storey around you, eight metres each way, the glow
+   * still held in the floor, the way to the next errand, and where things were seen.
+   */
+  drawMini(canvas, { glow, player, goals, time }) {
+    const { PLAN_ROOMS, DOORS_FOR_PLAN } = this.drawing;
+    const g = canvas.getContext('2d');
+    const size = canvas.width;
+    const r = 8;
+    const k = size / (r * 2);
+    const X = (x) => (x - player.x + r) * k;
+    const Z = (z) => (z - player.z + r) * k;
+    g.clearRect(0, 0, size, size);
+    g.fillStyle = 'rgba(2,7,6,0.72)';
+    g.fillRect(0, 0, size, size);
+    for (let z = Math.floor(player.z - r); z < player.z + r; z += 0.5) {
+      for (let x = Math.floor(player.x - r); x < player.x + r; x += 0.5) {
+        const c = glow.floorCharge(x + 0.25, z + 0.25, player.level);
+        if (c <= 0.02) continue;
+        g.fillStyle = `rgba(140,255,192,${0.15 + c * 0.6})`;
+        g.fillRect(X(x), Z(z), k * 0.5 + 0.5, k * 0.5 + 0.5);
+      }
+    }
+    g.strokeStyle = 'rgba(207,233,220,0.85)';
+    g.lineWidth = 1.5;
+    for (const room of PLAN_ROOMS.filter((q) => q.level === player.level)) g.strokeRect(X(room.x0), Z(room.z0), (room.x1 - room.x0) * k, (room.z1 - room.z0) * k);
+    g.fillStyle = 'rgba(2,7,6,1)';
+    for (const d of DOORS_FOR_PLAN.filter((q) => q.level === player.level)) {
+      const half = 0.55 * k;
+      if (d.horizontal) g.fillRect(X(d.x) - half, Z(d.z) - 2, half * 2, 4);
+      else g.fillRect(X(d.x) - 2, Z(d.z) - half, 4, half * 2);
+    }
+    const next = goals.find((q) => !q.done);
+    const way = next && this.drawing.wayThrough ? this.drawing.wayThrough(player, next) : null;
+    if (way) {
+      g.strokeStyle = '#e9fff4';
+      g.setLineDash([5, 4]);
+      g.beginPath();
+      let started = false;
+      for (const p of way) {
+        if (p.level !== player.level) break;
+        if (started) g.lineTo(X(p.x), Z(p.z));
+        else g.moveTo(X(p.x), Z(p.z));
+        started = true;
+        if (p.stair) break;
+      }
+      g.stroke();
+      g.setLineDash([]);
+    }
+    for (const s of this.sightings.filter((q) => q.level === player.level)) {
+      g.fillStyle = `rgba(0,0,0,${0.5 + 0.5 * Math.max(0, 1 - (time - s.time) / 90)})`;
+      g.strokeStyle = '#cfe9dc';
+      g.beginPath();
+      g.ellipse(X(s.x), Z(s.z), 3, 6, 0, 0, Math.PI * 2);
+      g.fill();
+      g.stroke();
+    }
+    g.fillStyle = '#ffffff';
+    g.beginPath();
+    g.arc(size / 2, size / 2, 4, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = '#ffffff';
+    g.beginPath();
+    g.moveTo(size / 2, size / 2);
+    g.lineTo(size / 2 + player.look.x * 16, size / 2 + player.look.z * 16);
+    g.stroke();
+    g.fillStyle = '#8cffc0';
+    g.font = '12px Georgia';
+    g.fillText('THE PLAN · M', 8, 16);
+  }
 }

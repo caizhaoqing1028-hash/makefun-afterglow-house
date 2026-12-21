@@ -127,7 +127,7 @@ const setLevel = (name) => {
   for (const room of ROOMS) house.roomGroups.get(room.id).visible = room.level === name;
 };
 
-const game = { mode: 'title', rooms: {}, nightClock: 0, batteryUsed: 0, entered: new Set(), message: '', messageTimer: 0 };
+const game = { pulse: 72, mode: 'title', rooms: {}, nightClock: 0, batteryUsed: 0, entered: new Set(), message: '', messageTimer: 0 };
 const keys = { use: false, usePressed: false };
 
 renderer.domElement.addEventListener('click', () => {
@@ -235,7 +235,7 @@ function caught(roomName, by = 'unlit') {
 function showCaught(roomName, by) {
   game.mode = 'dead';
   const how = CAUGHT_BY[by];
-  ends.caught({ night: plan.night, nightName: plan.def.name, headline: how.headline, line: how.line(roomName.toLowerCase()), stats: stats(), learned: habits.list(), figureUrl: how.figure });
+  ends.caught({ night: plan.night, nightName: plan.def.name, headline: how.headline, line: how.line(roomName.replace(/^The /, 'the ')), stats: stats(), learned: habits.list(), figureUrl: how.figure });
   ends.onDismiss = () => {
     ends.hide();
     startNight(plan.night);
@@ -431,7 +431,31 @@ function step(dt) {
   unlit.render(camera, Math.min(1, nearGlow * 2));
   pickups.spin(clock);
   const glowAround = glow.floorCharge(player.x, player.z, player.level, 1.75);
-  hud.update(dt, { noise: listener.noise, battery, torch, paint, glowAround, night: plan.night, nightName: plan.def.name, roomName: room?.name ?? '', goal: plan.goalText(), prompt: reach?.words });
+  // Your pulse: the night's tension, and how near the nearest thing is on your storey.
+  let near = 0;
+  for (const t of [unlit, moth, stillOne, listener]) {
+    if (!t.active || t.level !== player.level) continue;
+    near = Math.max(near, 1 - Math.min(1, Math.hypot(t.x - player.x, t.z - player.z) / 10));
+  }
+  game.pulse += ((70 + 40 * Math.min(1, director.pressure) + 55 * near) - game.pulse) * Math.min(1, dt * 1.5);
+  // Labels on what you can see of the things in the dark, and the plan in the corner.
+  const seen = [];
+  for (const [t, name, rule, head] of [
+    [unlit, 'THE UNLIT · HALF SEEN', 'it stands only where your light has faded', 1.9],
+    [moth, 'THE MOTH', 'it drinks the brightest light', 1.5],
+    [listener, 'THE LISTENER', 'blind · it hears every step', 1.0],
+    [stillOne, 'A SHEET?', 'one of them moves when you do', 1.7],
+  ]) {
+    if (!t.active || t.level !== player.level) continue;
+    const d = Math.hypot(t.x - player.x, t.z - player.z);
+    if (d > 12 || !playerCanSee(glow, player, t.x, t.z, 0.55)) continue;
+    const v = new THREE.Vector3(t.x, LEVELS[t.level].floor + head, t.z).project(camera);
+    if (v.z > 1 || Math.abs(v.x) > 0.95 || Math.abs(v.y) > 0.9) continue;
+    seen.push({ name, rule, distance: d, sx: ((v.x + 1) / 2) * window.innerWidth + 26, sy: ((1 - v.y) / 2) * window.innerHeight - 10 });
+  }
+  hud.tagThings(seen);
+  housePlan.drawMini(hud.mini, { glow, player, goals: planGoals(), time: clock });
+  hud.update(dt, { learned: habits.list(), pulse: game.pulse, noise: listener.noise, battery, torch, paint, glowAround, night: plan.night, nightName: plan.def.name, roomName: room?.name ?? '', goal: plan.goalText(), prompt: reach?.words });
   sound.update(dt, Math.min(1, director.pressure), director.hush, camera.position, controls.yaw);
 }
 
@@ -523,7 +547,7 @@ function stageShot(name) {
   title.show(false);
   hud.show(true);
   if (PLAYED_SHOTS[name]) {
-    PLAYED_SHOTS[name]({ controls, torch, step, game, unlit, moth, stillOne, housePlan, startNight, lunge, camera, now: () => clock });
+    PLAYED_SHOTS[name]({ controls, torch, step, game, unlit, moth, stillOne, listener, housePlan, startNight, lunge, camera, daub: daubAhead, now: () => clock });
     return;
   }
   startNight(0);
@@ -570,6 +594,7 @@ function stageShot(name) {
     unlit.poseLocked = true;
     unlit.active = true;
     unlit.relocateTimer = 99;
+    listener.noise = 0;
     step(1 / 60);
   }
 }

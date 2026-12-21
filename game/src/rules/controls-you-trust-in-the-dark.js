@@ -142,7 +142,10 @@ export class TrustedControls {
     const stride = this.pace === 'hurry' ? 0.95 : 0.72;
     if (this.stepDistance > stride) {
       this.stepDistance -= stride;
-      if (this.onStep) this.onStep(this.pace);
+      // A step is as loud as it was fast, not as the keys say: easing to a stop is quiet.
+      const speed = dt > 0 ? moved / dt : 0;
+      const pace = speed > (WALK + HURRY) / 2 ? 'hurry' : speed > (CREEP + WALK) / 2 ? 'walk' : 'creep';
+      if (this.onStep) this.onStep(pace);
     }
     const bob = Math.sin(this.bobPhase) * 0.025 * Math.min(1, this.moving / WALK);
     this.camera.position.set(this.position.x, this.position.y + bob, this.position.z);

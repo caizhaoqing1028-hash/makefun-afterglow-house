@@ -125,4 +125,54 @@ function caughtShot(api) {
   while (api.game.mode === 'lunge') if (api.lunge.update(1 / FPS, api.camera)) api.game.afterLunge();
 }
 
-export const PLAYED_SHOTS = { plan: planShot, attic: atticShot, caught: caughtShot };
+/**
+ * The paint room on the second night: down through the trapdoor, a tin of Father's paint daubed on
+ * the floor ahead, footsteps that bring the Listener up from the well, then standing still in the
+ * glow while it crouches at the edge of the light and listens. It learns where you rest.
+ */
+function paintShot(api) {
+  const { unlit, moth, startNight, listener } = api;
+  startNight(1);
+  unlit.active = false;
+  moth.active = false;
+  // Tonight it starts in the far corner of the coal store.
+  listener.appearAt(17.2, 17.3, 'cellar');
+  walk(api, [[9.0, 13.5], [8.4, 15.0], [5.6, 15.0], [3.4, 13.2], [2.2, 16.4], [1.5, 16.6]]);
+  take(api);
+  // On tiptoe across the wet cellar (every ordinary step would carry to the well) and into the
+  // paint room; then a tin daubed on the floor toward the door of the coal store.
+  walk(api, [[3.0, 12.0], [8.3, 11.2], [10.4, 11.2], [13.5, 10.4]], { creep: true });
+  // It has heard nothing: it is where it always waits, by the well, crouched to listen.
+  listener.appearAt(12.9, 14.9, 'cellar');
+  api.controls.yaw = Math.atan2(-(listener.x - api.controls.position.x), -(listener.z - api.controls.position.z)) + 0.05;
+  play(api, 0.3, { pitch: -0.5 });
+  api.daub();
+  // Stand still in the glow and look through the door: there it is, listening.
+  play(api, 15.5, { pitch: -0.3 });
+  freeze(api);
+  freeze(api);
+  const words = document.querySelector('.hud .learned');
+  if (words) words.style.transition = 'none';
+}
+
+/** Caught on the third night in the attic: walking toward the sheets while one of them walks to meet you. */
+function stillShot(api) {
+  const { unlit, moth, listener, stillOne, startNight } = api;
+  startNight(2);
+  unlit.active = false;
+  moth.active = false;
+  listener.active = false;
+  stillOne.active = false;
+  walk(api, [[9.0, 13.5], [8.4, 15.0], [5.6, 15.0], [3.4, 13.2], [2.4, 16.2]], { side: Math.PI / 4 });
+  walk(api, [[3.0, 13.4], [5.4, 13.4], [7.6, 15.0], [9.0, 12.0], [9.0, 9.6], [10.2, 7.8]], { side: Math.PI / 4 });
+  take(api);
+  stillOne.active = true;
+  stillOne.level = 'attic';
+  stillOne.x = 3.4;
+  stillOne.z = 5.0;
+  walk(api, [[7.4, 5.4]]);
+  for (let i = 0; i < 12 && api.game.mode === 'play'; i += 1) play(api, 1, { keys: ['KeyW'], toward: [stillOne.x, stillOne.z] });
+  while (api.game.mode === 'lunge') if (api.lunge.update(1 / FPS, api.camera)) api.game.afterLunge();
+}
+
+export const PLAYED_SHOTS = { plan: planShot, attic: atticShot, caught: caughtShot, paint: paintShot, still: stillShot };
