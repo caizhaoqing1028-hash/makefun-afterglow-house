@@ -520,7 +520,7 @@ function stageShot(name) {
   title.show(false);
   hud.show(true);
   if (PLAYED_SHOTS[name]) {
-    PLAYED_SHOTS[name]({ controls, torch, step, game, unlit, moth, stillOne, housePlan, startNight, now: () => clock });
+    PLAYED_SHOTS[name]({ controls, torch, step, game, unlit, moth, stillOne, housePlan, startNight, lunge, camera, now: () => clock });
     return;
   }
   startNight(0);

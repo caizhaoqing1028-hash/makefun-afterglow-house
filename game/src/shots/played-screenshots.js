@@ -121,6 +121,8 @@ function caughtShot(api) {
   api.controls.keys = new Set(['KeyW', 'ShiftLeft']);
   play(api, 12, { keys: ['KeyW', 'ShiftLeft'], toward: [11.4, 14.9] });
   play(api, 12, { pitch: -0.05 });
+  // Its face is in yours for a moment; then the card.
+  while (api.game.mode === 'lunge') if (api.lunge.update(1 / FPS, api.camera)) api.game.afterLunge();
 }
 
 export const PLAYED_SHOTS = { plan: planShot, attic: atticShot, caught: caughtShot };
