@@ -595,6 +595,8 @@ function stageShot(name) {
     unlit.active = true;
     unlit.relocateTimer = 99;
     listener.noise = 0;
+    // It has been standing there a moment: your heart already knows.
+    game.pulse = 132;
     step(1 / 60);
   }
 }

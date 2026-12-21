@@ -186,11 +186,12 @@ function mothShot(api) {
   listener.active = false;
   walk(api, [[9.0, 15.0], [12.4, 15.0], [13.2, 16.7]]);
   api.controls.yaw = Math.atan2(-(15.5 - api.controls.position.x), -(10.0 - api.controls.position.z));
-  for (let i = 0; i < 60 && Math.hypot(moth.x - api.controls.position.x, moth.z - api.controls.position.z) > 3.2; i += 1) {
-    play(api, 0.5, { pitch: 0.08 });
+  for (let i = 0; i < 120 && Math.hypot(moth.x - api.controls.position.x, moth.z - api.controls.position.z) > 2.2; i += 1) {
+    api.controls.yaw = Math.atan2(-(moth.x - api.controls.position.x), -(moth.z - api.controls.position.z));
+    play(api, 0.25, { pitch: 0.12 });
   }
-  api.controls.yaw = Math.atan2(-(moth.x - api.controls.position.x), -(moth.z - api.controls.position.z)) + 0.15;
-  play(api, 0.2, { pitch: 0.1 });
+  api.controls.yaw = Math.atan2(-(moth.x - api.controls.position.x), -(moth.z - api.controls.position.z)) + 0.1;
+  play(api, 0.15, { pitch: 0.14 });
   freeze(api);
 }
 
