@@ -281,8 +281,12 @@ float brushMarks(vec3 p, vec3 n) {
   vec3 gp = (vGlowPos + normalize(vGlowNormal) * 0.13 - uGlowMin) / uGlowSize;
   float charge = texture(uGlow, gp).r;
   float marks = brushMarks(vGlowPos, normalize(vGlowNormal));
-  float floorDim = mix(1.0, 0.22, step(0.7, normalize(vGlowNormal).y));
+  float onFloor = step(0.7, normalize(vGlowNormal).y);
+  float floorDim = mix(1.0, 0.3, onFloor);
   float lit = charge * charge * (0.035 + 1.35 * marks) * floorDim;
+  // The edge of the light on the floor: the line where the glow is just spent, which it may cross.
+  float edge = smoothstep(0.085, 0.12, charge) * (1.0 - smoothstep(0.12, 0.16, charge));
+  lit += edge * onFloor * (0.3 + 0.8 * marks);
   totalEmissiveRadiance += uGlowColour * lit * uGlowGain;
 }`);
     };

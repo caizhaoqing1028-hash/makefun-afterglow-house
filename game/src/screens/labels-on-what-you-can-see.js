@@ -53,6 +53,22 @@ export function labelWhatYouCanSee({ camera, glow, player, levels, things, sideL
       if (!lit || c > lit.c + 0.05 || Math.abs(v.x + 0.3) < Math.abs(lit.v.x + 0.3)) lit = { c, d, v };
     }
   }
+  // And the edge of the light: floor in view where the glow has only just been spent.
+  let edge = null;
+  for (let d = 1.75; d <= 6; d += 0.25) {
+    for (let s = -2; s <= 2; s += 0.25) {
+      const x = player.x + (ahead.x * d - ahead.z * s) / flat;
+      const z = player.z + (ahead.z * d + ahead.x * s) / flat;
+      const c = glow.floorCharge(x, z, player.level);
+      if (c < SPENT * 0.8 || c > SPENT * 1.25) continue;
+      const v = new THREE.Vector3(x, levels[player.level].floor, z).project(camera);
+      if (v.z > 1 || v.x < -0.2 || v.x > 0.55 || v.y < -0.75 || v.y > 0.2) continue;
+      // Clear of the glowing label (a label is about a third of the screen wide); toward the dark side.
+      if (lit && Math.abs(v.x - lit.v.x) < 0.42 && Math.abs(v.y - lit.v.y) < 0.14) continue;
+      if (!edge || v.x > edge.v.x) edge = { d, v };
+    }
+  }
+  if (edge) seen.push({ name: 'THE EDGE', rule: 'spent here · past it, it may stand', distance: edge.d, lit: true, ...toScreen(edge.v, 14, -22) });
   if (lit) {
     // The paint fades by e every 9 s; it is spent below SPENT.
     const left = Math.max(1, Math.round(9 * Math.log(lit.c / SPENT)));
