@@ -110,6 +110,10 @@ function atticShot(api) {
  */
 function caughtShot(api) {
   const { unlit, moth, startNight } = api;
+  // The first night's opening half minute first: what it learned then, it still knows.
+  startNight(0);
+  aFirstHalfMinute(api);
+  api.game.mode = 'play';
   startNight(1);
   unlit.active = false;
   moth.active = false;
@@ -249,7 +253,7 @@ function aFirstHalfMinute(api) {
   const { unlit, game } = api;
   unlit.active = false;
   game.mode = 'play';
-  walk(api, [[9.0, 15.0], [12.8, 15.0], [9.0, 15.0], [5.4, 15.0], [9.0, 15.0], [9.0, 9.0], [7.2, 9.0], [4.4, 9.0], [3.6, 10.6]], { side: Math.PI / 4 });
+  walk(api, [[9.0, 15.0], [12.8, 15.0], [9.0, 15.0], [12.8, 15.0], [9.0, 15.0], [5.4, 15.0], [9.0, 15.0], [9.0, 9.0], [7.2, 9.0], [4.4, 9.0], [3.6, 10.6]], { side: Math.PI / 4 });
   play(api, 1.5);
   game.mode = 'shot';
 }

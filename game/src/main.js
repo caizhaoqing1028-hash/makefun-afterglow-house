@@ -25,7 +25,7 @@ import { HouseSound } from './sound/spatial-sound.js';
 import { DustInTheBeam } from './rules/dust-hangs-in-the-beam.js';
 import { cobwebs, roomCorners, scatterPapers } from './rooms/wear-and-decay.js';
 import { buildRooms } from './house/build-rooms.js';
-import { LEVELS, ROOMS, STAIRS, roomAt } from './house/house-plan.js';
+import { LEVELS, ROOMS, STAIRS, doorPoints, roomAt, roomById } from './house/house-plan.js';
 import * as PLAN_DRAWING from './house/plan-of-the-house.js';
 import { lightTheWindows } from './house/night-through-windows.js';
 import { brushMarksTexture } from './assets/brush-marks.js';
@@ -111,6 +111,7 @@ const hud = new ResourceReadout();
 const ends = new EndScreens();
 const title = new TitleScreen();
 const housePlan = new HousePlan(PLAN_DRAWING);
+const DOOR_POINTS = doorPoints();
 habits.onLearn = (id, words) => {
   hud.announceLearned(words);
   sound.sting(0.35);
@@ -174,6 +175,7 @@ window.addEventListener('resize', () => {
 /** Starts night `n` (0, 1, 2): the house as that night has it, the player at the front door. */
 function startNight(n) {
   plan.start(n);
+  game.lastRoom = null;
   housePlan.newNight();
   const def = NIGHTS[n];
   glow.reset();
@@ -397,6 +399,18 @@ function step(dt) {
   director.update(dt, plan.night / 2);
   const room = roomAt(player.x, player.z, player.level);
   if (room) game.entered.add(room.id);
+  // Each doorway you pass through is counted: the one you always come back through is a habit.
+  if (room && game.lastRoom && room.id !== game.lastRoom && player.level === game.lastLevel) {
+    const door = DOOR_POINTS.find((d) => (d.a === room.id && d.b === game.lastRoom) || (d.b === room.id && d.a === game.lastRoom));
+    if (door) {
+      const named = ['entry', 'hall', 'landing'].includes(room.id) ? roomById(game.lastRoom) : room;
+      habits.passedDoor(`${door.a}|${door.b}`, `${named.name.replace(/^The /, '')} door`);
+    }
+  }
+  if (room) {
+    game.lastRoom = room.id;
+    game.lastLevel = player.level;
+  }
   habits.observe(dt, { look: facing, move: player.move, moving: player.moving, roomId: room?.id, roomName: room?.name ?? '', narrow: torch.narrow, torchOn: torch.on });
 
   // What is within reach, and using it.

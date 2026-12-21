@@ -31,7 +31,7 @@ const CSS = `
 .hud .tag.lit { border-left: 2px dashed #8cffc0; background: rgba(0,20,10,0.6); }
 .hud .tag.lit::before { content: ''; position: absolute; left: -9px; bottom: -9px; width: 8px; height: 8px; border-radius: 50%; background: #8cffc0; box-shadow: 0 0 10px #8cffc0; }
 .hud .goal i { display: block; font-style: normal; font-size: 14px; letter-spacing: 4px; color: #8cffc0; margin: 12px 0 4px; }
-.hud .goal em { display: block; font-style: normal; font-size: 15px; color: #b8ffd8; }
+.hud .goal em { display: block; font-style: normal; font-size: 14px; color: #b8ffd8; white-space: nowrap; }
 .hud .reticle { position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: rgba(200,255,225,0.5); }
 `;
 

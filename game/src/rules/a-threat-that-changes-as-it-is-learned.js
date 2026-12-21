@@ -6,7 +6,7 @@
 
 export const HABITS = {
   unlitSide: { title: 'YOU NEVER LIGHT YOUR {SIDE}', short: 'comes from the side you leave dark' },
-  favouriteDoor: { title: 'YOU ALWAYS COME BACK THROUGH THE {DOOR}', short: 'waits in the doorway you use most' },
+  favouriteDoor: { title: 'YOU ALWAYS USE THE {DOOR}', short: 'waits in the doorway you use most' },
   restingRoom: { title: 'YOU STOP TO REST IN {ROOM}', short: 'goes first to where you rest' },
   narrowBeam: { title: 'YOU NARROW THE BEAM WHEN YOU ARE AFRAID', short: 'steps in from the dark at your flanks' },
 };

@@ -18,15 +18,15 @@ const CSS = `
 .endcard .line { font-size: 22px; letter-spacing: 2px; color: #bfe3d2; margin: 6px 0; text-shadow: 0 0 10px #000; }
 .endcard .stats { margin-top: 26px; display: flex; gap: 34px; justify-content: center; font-size: 15px; letter-spacing: 3px; color: #8fb9a6; }
 .endcard .stats b { display: block; font-size: 30px; color: #e9fff4; letter-spacing: 1px; font-weight: normal; }
-.endcard .learned { margin-top: 22px; font-size: 16px; letter-spacing: 3px; color: #8cffc0; line-height: 1.7; }
-.endcard.withmap { justify-content: flex-start; padding-top: 7vh; }
-.endcard .nightmap { position: absolute; right: 2vw; bottom: 3vh; width: 320px; z-index: 3; padding: 10px; background: rgba(1,6,4,0.78); border: 1px solid rgba(140,255,192,0.35); }
-.endcard .nightmap canvas { position: static; inset: auto; display: block; width: 320px; height: 250px; }
+.endcard .learned { margin-top: 16px; font-size: 16px; letter-spacing: 3px; color: #8cffc0; line-height: 1.7; }
+.endcard.withmap { justify-content: flex-start; padding-top: 3vh; }
+.endcard .nightmap { position: absolute; right: 2vw; bottom: 2vh; width: 300px; z-index: 3; padding: 10px; background: rgba(1,6,4,0.78); border: 1px solid rgba(140,255,192,0.35); }
+.endcard .nightmap canvas { position: static; inset: auto; display: block; width: 300px; height: 220px; }
 .endcard .lesson { margin-top: 18px; font-size: 17px; letter-spacing: 1px; color: #e9fff4; text-shadow: 0 0 10px #000; }
 .endcard .lesson b { color: #8cffc0; font-weight: normal; letter-spacing: 4px; margin-right: 8px; }
 .endcard .newthings { position: absolute; left: 0; right: 0; bottom: -2%; display: flex; justify-content: center; gap: 8vw; pointer-events: none; }
 .endcard .newthings img { height: 52vh; opacity: 0.5; filter: brightness(0.55) drop-shadow(0 0 24px rgba(140,255,192,0.25)); }
-.endcard .again { margin-top: 28px; font-size: 16px; letter-spacing: 5px; color: #9fd0b9; }
+.endcard .again { margin-top: 20px; font-size: 16px; letter-spacing: 5px; color: #9fd0b9; }
 `;
 
 export class EndScreens {
@@ -68,7 +68,7 @@ export class EndScreens {
   /** Caught in the dark: by the Unlit where the paint had faded, or by the Still One. */
   caught({ night, nightName, headline, line, stats, learned, figureUrl, lesson, drawNight }) {
     this.el.innerHTML = `
-      ${drawNight ? '<div class="nightmap"><canvas width="320" height="250"></canvas></div>' : ''}
+      ${drawNight ? '<div class="nightmap"><canvas width="300" height="220"></canvas></div>' : ''}
       ${figureUrl ? `<img class="figure" src="${figureUrl}" alt="">` : ''}
       <div class="text">
         <div class="kicker">NIGHT ${night + 1} · ${nightName.toUpperCase()}</div>
@@ -87,7 +87,7 @@ export class EndScreens {
   /** Out of the front door on the last night. */
   escaped({ stats, learned, drawNight }) {
     this.el.innerHTML = `
-      ${drawNight ? '<div class="nightmap"><canvas width="320" height="250"></canvas></div>' : ''}
+      ${drawNight ? '<div class="nightmap"><canvas width="300" height="220"></canvas></div>' : ''}
       <div class="text">
         <div class="kicker">THE THIRD NIGHT · THE DOOR</div>
         <h1>YOU LEFT THE HOUSE</h1>

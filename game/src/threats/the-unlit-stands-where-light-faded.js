@@ -2,8 +2,10 @@
 // it can only stand where your light has faded. Fresh paint and the beam itself are walls to it.
 // It walks the dark toward you, waits at the very edge of your glow while the glow dies, and
 // flinches back out of the beam when you turn it on. When the house's rhythm breaks it steps
-// out of a corner you cannot see, on the side you have taught it you leave dark.
-import { LEVELS, roomAt, roomById } from '../house/house-plan.js';
+// out of a corner you cannot see, on the side you have taught it you leave dark. Between hunts it
+// waits where it has learned you go: beside the door you always come back through, or in the
+// room where you stop to rest.
+import { LEVELS, doorPoints, roomAt, roomById } from '../house/house-plan.js';
 import { linksOf, nextLink, roomIdAt } from '../house/route-between-rooms.js';
 import { SPENT } from '../rules/afterglow-fades-behind-you.js';
 import { SEEN_LUX } from '../rules/light-falls-off.js';
@@ -18,6 +20,7 @@ const REACH = 0.7;
 /** Standing tall, leaning round a door frame (stooped under the lintel), reaching. */
 const POSE_SCALE = [1, 0.84, 0.95];
 const HOUSE = { roomAt, linksOf };
+const DOOR_POINTS = doorPoints();
 
 export class TheUnlit {
   constructor({ glow, torch, sound, habits, torchUniforms }) {
@@ -141,7 +144,7 @@ export class TheUnlit {
       this.relocateTimer -= dt;
       if (this.relocateTimer <= 0 && !seen) {
         this.relocateTimer = 8;
-        const spot = pickHidingSpot(this.glow, (x, z) => this.isDark(x, z, beam), player, { house: HOUSE, near: 7, far: 13 });
+        const spot = this.whereYouGo(player, beam) ?? pickHidingSpot(this.glow, (x, z) => this.isDark(x, z, beam), player, { house: HOUSE, near: 7, far: 13 });
         if (spot) this.appearAt(spot.x, spot.z, player.level);
       }
     } else {
@@ -179,6 +182,31 @@ export class TheUnlit {
           this.caught = true;
           return 'caught';
         }
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Where it has learned you go, if it has: a dark spot beside the door you use most, or in the
+   * room where you rest (it takes them in turn), out of your sight and at least 4 m from you.
+   */
+  whereYouGo(player, beam) {
+    const places = [];
+    const door = this.habits.has('favouriteDoor') && DOOR_POINTS.find((d) => `${d.a}|${d.b}` === this.habits.detail('favouriteDoor') && d.level === player.level);
+    if (door) places.push({ x: door.x, z: door.z, r0: 0.6, r1: 1.6 });
+    const rest = this.habits.has('restingRoom') && roomById(this.habits.detail('restingRoom'));
+    if (rest && rest.level === player.level) places.push({ x: (rest.x0 + rest.x1) / 2, z: (rest.z0 + rest.z1) / 2, r0: 0.5, r1: Math.min(rest.x1 - rest.x0, rest.z1 - rest.z0) / 2 - 0.4 });
+    if (!places.length) return null;
+    this.habitTurn = ((this.habitTurn ?? -1) + 1) % places.length;
+    const p = places[this.habitTurn];
+    for (let r = p.r0; r <= p.r1; r += 0.35) {
+      for (let i = 0; i < 12; i += 1) {
+        const a = (i / 12) * Math.PI * 2 + r;
+        const x = p.x + Math.cos(a) * r;
+        const z = p.z + Math.sin(a) * r;
+        if (!roomIdAt(x, z, player.level) || Math.hypot(x - player.x, z - player.z) < 4) continue;
+        if (this.isDark(x, z, beam) && !playerCanSee(this.glow, player, x, z)) return { x, z };
       }
     }
     return null;
