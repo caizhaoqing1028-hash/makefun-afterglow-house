@@ -49,8 +49,8 @@ export function dressDiningRoom(group, colliders) {
   put('sideboard', room.x0 + 0.08 + 0.26, 12.35, Math.PI / 2);
   put('candlestick', room.x0 + 0.34, 11.9, 0, { y: 0.94, collide: false });
   put('wardrobe', 12.5, room.z0 + 0.08 + 0.3, 0);
-  // A chair knocked over by the east window.
-  put('dining_chair', 17.1, 16.7, 0.7, { tip: Math.PI / 2, inset: 0.1 });
+  // A chair knocked over in the corner.
+  put('dining_chair', 12.3, 16.9, 0.7, { tip: Math.PI / 2, inset: 0.1 });
   stainWall(group, DAMP, 17.0, y + 2.1, room.z1 - 0.08, 'south', 1.7, 1.5);
   stainWall(group, DAMP, room.x1 - 0.08, y + 2.15, 11.4, 'east', 1.5, 1.4, true);
   return { settings, pulled, headChair: group.children.find((c) => c.name === 'dining_chair' && Math.abs(c.position.z - head.z) < 0.01) };

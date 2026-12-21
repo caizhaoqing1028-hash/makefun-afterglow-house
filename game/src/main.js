@@ -39,6 +39,7 @@ import { CELLAR_MODELS, cellarBulb, cellarOnNight, dressCellar } from './rooms/c
 import { PASSAGE_MODELS, dressPassages, porchLight } from './rooms/passages.js';
 import { UNDER_MODELS, dressUnderTheHouse, underTheHouse } from './rooms/under-the-house.js';
 import { UPSTAIRS_MODELS, dressUpstairs, upstairsOnNight } from './rooms/upstairs.js';
+import { GARDEN_MODELS, dressGarden, gardenStirs } from './rooms/garden.js';
 import { PLAYED_SHOTS } from './shots/played-screenshots.js';
 
 const params = new URLSearchParams(location.search);
@@ -416,6 +417,7 @@ function step(dt) {
   r.sheets?.(camera, clock);
   if (r.attic) rockTheChair(r.attic, dt, stillOne.active && stillOne.level === 'attic' && controls.moving > 0.1);
   if (r.cellar) cellarBulb(r.cellar, dt);
+  if (r.garden) gardenStirs(r.garden, dt, stillOne.active && stillOne.level === 'ground' && stillOne.x > 18);
   if (r.under) underTheHouse(r.under, dt, (x, y, z, rad, level) => glow.glowPatch(x, y, z, rad, level), player, sound);
   moth.render(camera);
   stillOne.render(camera, controls.moving > 0.1);
@@ -448,7 +450,7 @@ async function boot() {
   await loadCatalogue([...new Set([
     'cot', 'rocking_horse', 'bookshelf', 'music_box', 'letter_blocks', 'star_ball', 'braided_rug', 'teddy_bear', 'panelled_door',
     'notebook', 'battery', 'film_canister', 'door_key', 'fuse', 'paint_tin',
-    ...SHOP_MODELS, ...PARLOUR_MODELS, ...DINING_MODELS, ...DARKROOM_MODELS, ...CONSERVATORY_MODELS, ...ATTIC_MODELS, ...CELLAR_MODELS, ...PASSAGE_MODELS, ...UNDER_MODELS, ...UPSTAIRS_MODELS,
+    ...SHOP_MODELS, ...PARLOUR_MODELS, ...DINING_MODELS, ...DARKROOM_MODELS, ...CONSERVATORY_MODELS, ...ATTIC_MODELS, ...CELLAR_MODELS, ...PASSAGE_MODELS, ...UNDER_MODELS, ...UPSTAIRS_MODELS, ...GARDEN_MODELS,
   ])]);
   const groupOf = (id) => house.roomGroups.get(id);
   const r = game.rooms;
@@ -463,6 +465,7 @@ async function boot() {
   r.passages = dressPassages(groupOf('hall'), colliders);
   r.under = dressUnderTheHouse(groupOf('paintroom'), colliders);
   r.upstairs = dressUpstairs(groupOf('bedroom'), colliders, groupOf('hall'), colliders);
+  r.garden = dressGarden(groupOf('garden'), colliders);
   roomChanges.register('upstairs', (n) => upstairsOnNight(r.upstairs, n));
   r.reflect = glassReflection(scene, unlit.figure, sound);
   r.sheets = sheetedShapes(scene, beamUniforms);

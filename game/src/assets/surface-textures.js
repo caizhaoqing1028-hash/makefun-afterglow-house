@@ -24,6 +24,7 @@ export const SURFACES = {
   'floor-lino': { painted: null, draw: 'checker', tile: 1.6, rough: 0.55, bump: 0.6 },
   'floor-tiles': { painted: null, draw: 'quarry', tile: 1.2, rough: 0.6, bump: 1.4 },
   'floor-entry': { painted: null, draw: 'geometric', tile: 1.0, rough: 0.45, bump: 1.0 },
+  'floor-lawn': { painted: null, draw: 'lawn', tile: 2.0, rough: 0.95, bump: 2.2 },
   'floor-attic': { painted: './assets/textures/attic-boards.jpg', draw: 'boards-dark', tile: 2.0, rough: 0.85, bump: 1.8 },
   'floor-cellar': { painted: null, draw: 'flags', tile: 2.0, rough: 0.35, bump: 2.0 },
   plaster: { painted: './assets/textures/plaster.jpg', draw: 'plaster', tile: 2.4, rough: 0.95, bump: 0.7 },
@@ -305,6 +306,38 @@ const DRAW = {
       }
     }
     grime(g, s, rand, 1.4);
+  },
+  lawn(g, s, rand) {
+    // The lawn gone to seed: dead grass in tussocks, bare earth between, fallen leaves.
+    g.fillStyle = '#1c1d17';
+    g.fillRect(0, 0, s, s);
+    for (let i = 0; i < 26; i += 1) {
+      const x = rand() * s;
+      const y = rand() * s;
+      const r = 20 + rand() * 60;
+      const grad = g.createRadialGradient(x, y, 2, x, y, r);
+      grad.addColorStop(0, 'rgba(12,11,9,0.7)');
+      grad.addColorStop(1, 'rgba(12,11,9,0)');
+      g.fillStyle = grad;
+      g.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    for (let i = 0; i < 2600; i += 1) {
+      const x = rand() * s;
+      const y = rand() * s;
+      const v = 40 + rand() * 50;
+      g.strokeStyle = `rgba(${v},${v + 4},${v - 10},${0.35 + rand() * 0.4})`;
+      g.lineWidth = 1 + rand();
+      g.beginPath();
+      g.moveTo(x, y);
+      g.lineTo(x + (rand() - 0.5) * 10, y - 6 - rand() * 14);
+      g.stroke();
+    }
+    for (let i = 0; i < 60; i += 1) {
+      g.fillStyle = `rgba(${60 + rand() * 30},${50 + rand() * 20},30,0.6)`;
+      g.beginPath();
+      g.ellipse(rand() * s, rand() * s, 3 + rand() * 5, 1.5 + rand() * 2, rand() * 3, 0, Math.PI * 2);
+      g.fill();
+    }
   },
   checker(g, s, rand) {
     // Lino in dull squares, the pattern half worn away, scuffed and lifting at the seams.

@@ -12,9 +12,9 @@ every wall of his house with the luminous paint he used on clock dials, so his d
 never be in the dark. Your torch charges the paint; it glows green behind you and slowly dies.
 The thing that lives in the house can only stand where the glow has gone out.
 
-- **12 rooms**: the clock shop, the nursery, the parlour, the dining room, the darkroom, the
+- **13 rooms**: the clock shop, the nursery, the parlour, the dining room, the darkroom, the
   conservatory, the attic, the cellar, Father's paint room, the coal store and its well, the
-  Merrows' bedroom and the bathroom, each with its own story and its own trick.
+  Merrows' bedroom, the bathroom and the garden, each with its own story and its own trick.
 - **3 nights**: Father's notebooks; the photographs; the door.
 - **4 things in the dark**: the Unlit (stands where the light faded), the Moth (drinks the
   brightest light), the Still One (moves only when you do), the Listener (blind; it hears you).

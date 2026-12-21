@@ -221,6 +221,11 @@ function buildGlassWall(room, side, start, end, group, openings) {
   }
   const glassFace = new THREE.Mesh(wallQuad(room, side, start, end, sill, lv.ceiling, base), glassMaterial());
   pane.add(glassFace);
+  // Where the glass looks onto the garden, you see the garden itself; elsewhere, the night.
+  if (room.glassOpen?.includes(side)) {
+    group.add(pane);
+    return;
+  }
   const night = new THREE.Mesh(wallQuad(room, side, start, end, sill, lv.ceiling, base), nightWindowMaterial(true));
   const push = 0.12;
   if (side === 'north') night.position.z -= push;
@@ -331,6 +336,15 @@ export function buildRooms() {
     floor.receiveShadow = true;
     floor.name = 'floor';
     rg.add(floor);
+    if (room.outdoor) {
+      // Out of doors: no ceiling, no walls of its own; the fence at its edges stops you.
+      for (const [x0, z0, x1, z1] of [[room.x0, room.z0, room.x1, room.z0], [room.x1, room.z0, room.x1, room.z1], [room.x0, room.z1, room.x1, room.z1]]) {
+        collision.push({ x0, z0, x1, z1, level: room.level });
+      }
+      group.add(rg);
+      roomGroups.set(room.id, rg);
+      continue;
+    }
     if (room.roof === 'pitched') buildPitchedRoof(room, rg);
     else {
       const ceiling = new THREE.Mesh(flatQuad(room.x0, room.x1, room.z0, room.z1, lv.floor + lv.ceiling, false), surfaceMaterial(room.level === 'cellar' ? 'wall-cellar' : 'plaster'));

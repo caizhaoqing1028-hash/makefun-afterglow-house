@@ -62,7 +62,9 @@ export class HousePlan {
     const w = (c.width = window.innerWidth);
     const h = (c.height = window.innerHeight);
     const g = c.getContext('2d');
-    const scale = Math.min((w * 0.6) / 18.6, (h * 0.78) / 18.6);
+    // The storey's own extent: the ground floor runs out into the garden.
+    const span = Math.max(...PLAN_ROOMS.filter((r) => r.level === player.level).map((r) => Math.max(r.x1, r.z1))) + 0.6;
+    const scale = Math.min((w * 0.6) / span, (h * 0.78) / span);
     const ox = w * 0.06;
     const oy = h * 0.12;
     const X = (x) => ox + x * scale;
@@ -75,8 +77,8 @@ export class HousePlan {
     g.fillText('GREEN: PAINT STILL HOLDING LIGHT — IT CANNOT STAND THERE', ox, oy - h * 0.015);
 
     // Glow still held in the floor, tile by tile.
-    for (let z = 0; z < 18.5; z += 0.25) {
-      for (let x = 0; x < 18.5; x += 0.25) {
+    for (let z = 0; z < span; z += 0.25) {
+      for (let x = 0; x < span; x += 0.25) {
         const charge = glow.floorCharge(x + 0.125, z + 0.125, player.level);
         if (charge <= 0.02) continue;
         g.fillStyle = charge >= SPENT ? `rgba(140,255,192,${0.25 + charge * 0.6})` : `rgba(140,255,192,${charge * 0.8})`;
@@ -199,7 +201,7 @@ export class HousePlan {
     g.stroke();
 
     // The side panel: tonight, and what it has learned of you.
-    const px = ox + 18.8 * scale + w * 0.03;
+    const px = ox + (span + 0.2) * scale + w * 0.03;
     let py = oy;
     g.fillStyle = '#8cffc0';
     g.font = `${Math.round(h * 0.024)}px Georgia`;
@@ -229,7 +231,7 @@ export class HousePlan {
     py += h * 0.03;
     g.fillStyle = '#6f9c88';
     g.font = `${Math.round(h * 0.017)}px Georgia`;
-    g.fillText('12 ROOMS × 3 NIGHTS × 4 THINGS × 4 HABITS', px, py);
+    g.fillText('13 ROOMS × 3 NIGHTS × 4 THINGS × 4 HABITS', px, py);
     g.fillText('M TO CLOSE · THE PAINT KEEPS FADING WHILE YOU READ', px, py + h * 0.03);
     // The other storeys, small: their rooms, the glow still held there, errands and sightings.
     const others = Object.keys(LEVEL_NAMES).filter((lv) => lv !== player.level);

@@ -8,7 +8,8 @@ import * as THREE from 'three';
 export const CELL = 0.25;
 const CELL_Y = 0.35;
 const MIN = new THREE.Vector3(-0.5, -3.4, -0.5);
-const NX = Math.ceil((18.5 - MIN.x) / CELL);
+// East to the end of the garden, south to the front of the house.
+const NX = Math.ceil((26.5 - MIN.x) / CELL);
 const NZ = Math.ceil((18.5 - MIN.z) / CELL);
 const NY = Math.ceil((6.2 - MIN.y) / CELL_Y);
 const SIZE = new THREE.Vector3(NX * CELL, NY * CELL_Y, NZ * CELL);
