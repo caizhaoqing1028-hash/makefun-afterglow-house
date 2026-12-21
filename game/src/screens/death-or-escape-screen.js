@@ -24,6 +24,8 @@ const CSS = `
 .endcard .nightmap canvas { position: static; inset: auto; display: block; width: 320px; height: 250px; }
 .endcard .lesson { margin-top: 18px; font-size: 17px; letter-spacing: 1px; color: #e9fff4; text-shadow: 0 0 10px #000; }
 .endcard .lesson b { color: #8cffc0; font-weight: normal; letter-spacing: 4px; margin-right: 8px; }
+.endcard .newthings { position: absolute; left: 0; right: 0; bottom: -2%; display: flex; justify-content: center; gap: 8vw; pointer-events: none; }
+.endcard .newthings img { height: 52vh; opacity: 0.5; filter: brightness(0.55) drop-shadow(0 0 24px rgba(140,255,192,0.25)); }
 .endcard .again { margin-top: 28px; font-size: 16px; letter-spacing: 5px; color: #9fd0b9; }
 `;
 
@@ -99,13 +101,15 @@ export class EndScreens {
   }
 
   /** Between nights: what tonight is, and what is new in the dark. */
-  nightCard({ night, nightName, newThing, rule }) {
+  nightCard({ night, nightName, newThing, rule, figures = [], learned = [] }) {
     this.el.innerHTML = `
+      ${figures.length ? `<div class="newthings">${figures.map((u) => `<img src="${u}" alt="">`).join('')}</div>` : ''}
       <div class="text">
         <div class="kicker">NIGHT ${night + 1} OF 3</div>
         <h1>${nightName.toUpperCase()}</h1>
         ${newThing ? `<div class="line">${newThing}</div>` : ''}
         ${rule ? `<div class="line" style="color:#8cffc0">${rule}</div>` : ''}
+        ${learned.length ? this.learnedList(learned) : ''}
         <div class="again">CLICK TO BEGIN</div>
       </div>`;
     this.el.classList.add('show');

@@ -265,7 +265,8 @@ function nightDone() {
   }
   const next = plan.night + 1;
   const newThing = { 1: 'Two new things are in the house tonight. One follows the brightest light, and drinks it. One is blind, and listens for your steps.', 2: 'Something under a sheet has come down from the attic. It only moves when you do.' }[next];
-  ends.nightCard({ night: next, nightName: NIGHTS[next].name, newThing, rule: 'It still remembers what it learned of you.' });
+  const figures = { 1: ['./assets/figures/moth-spread.png', './assets/figures/listener-listening.png'], 2: ['./assets/figures/still-standing.png'] }[next] ?? [];
+  ends.nightCard({ night: next, nightName: NIGHTS[next].name, newThing, rule: 'It still remembers what it learned of you.', figures, learned: habits.list() });
   ends.onDismiss = () => {
     ends.hide();
     startNight(next);
