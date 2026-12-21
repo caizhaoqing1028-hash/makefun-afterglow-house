@@ -36,11 +36,13 @@ export function labelWhatYouCanSee({ camera, glow, player, levels, things, sideL
     if (v.z > 1 || Math.abs(v.x) > 0.95 || Math.abs(v.y) > 0.9) continue;
     seen.push({ name, rule, distance: d, ...toScreen(v, 26, -10) });
   }
-  // The rule itself, where you can see it: the brightest charged floor in view.
+  // The rule itself, where you can see it: the brightest charged floor in view, unless a thing
+  // is already close (then that is what you look at).
+  if (seen.some((t) => t.distance < 3)) return seen;
   const ahead = camera.getWorldDirection(new THREE.Vector3());
   const flat = Math.hypot(ahead.x, ahead.z) || 1;
   let lit = null;
-  for (let d = 1.75; d <= 6; d += 0.5) {
+  for (let d = 1.75; d <= 4.5; d += 0.5) {
     for (let s = -1.5; s <= 1.5; s += 0.5) {
       const x = player.x + (ahead.x * d - ahead.z * s) / flat;
       const z = player.z + (ahead.z * d + ahead.x * s) / flat;

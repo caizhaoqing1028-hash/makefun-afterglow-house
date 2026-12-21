@@ -181,6 +181,10 @@ function stillShot(api) {
  */
 function mothShot(api) {
   const { unlit, moth, listener, startNight } = api;
+  // The first night's opening half minute (it carries what it learned into the next night).
+  startNight(0);
+  aFirstHalfMinute(api);
+  api.game.mode = 'play';
   startNight(1);
   unlit.active = false;
   listener.active = false;
