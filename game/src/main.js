@@ -16,6 +16,7 @@ import { RoomsThatChange } from './rules/rooms-lived-in-then-abandoned.js';
 import { TheUnlit } from './threats/the-unlit-stands-where-light-faded.js';
 import { TheMoth } from './threats/the-moth-drinks-the-brightest-light.js';
 import { TheStillOne } from './threats/the-still-one-moves-when-you-move.js';
+import { LOUDNESS, TheListener } from './threats/the-listener-hunts-by-sound.js';
 import { ResourceReadout } from './screens/resource-readout.js';
 import { EndScreens } from './screens/death-or-escape-screen.js';
 import { TitleScreen } from './screens/title-screen.js';
@@ -77,6 +78,7 @@ const lunge = new TheLunge(scene);
 const LUNGE_FACES = {
   unlit: { texture: new THREE.TextureLoader().load('./assets/figures/unlit-face.png', (t) => (t.colorSpace = THREE.SRGBColorSpace)), aspect: 1.5 },
   still: { texture: new THREE.TextureLoader().load('./assets/figures/still-reaching.png', (t) => (t.colorSpace = THREE.SRGBColorSpace)), aspect: 0.375 },
+  listener: { texture: new THREE.TextureLoader().load('./assets/figures/listener-face.png', (t) => (t.colorSpace = THREE.SRGBColorSpace)), aspect: 1.5 },
 };
 const plan = new NightPlan();
 const beamUniforms = torchUniforms();
@@ -86,6 +88,8 @@ const moth = new TheMoth({ glow, torch, sound, torchUniforms: beamUniforms });
 scene.add(moth.figure.mesh);
 const stillOne = new TheStillOne({ glow, sound, torchUniforms: beamUniforms });
 scene.add(stillOne.figure.mesh);
+const listener = new TheListener({ sound, torchUniforms: beamUniforms });
+scene.add(listener.figure.mesh);
 const pickups = new PickUps(scene);
 const hud = new ResourceReadout();
 const ends = new EndScreens();
@@ -97,7 +101,12 @@ habits.onLearn = (id, words) => {
 };
 
 const controls = new TrustedControls(camera, renderer.domElement);
-controls.onStep = (pace) => sound.footstep(pace);
+controls.onStep = (pace) => {
+  sound.footstep(pace);
+  // Every step is heard; on the cellar's wet floor, twice as far.
+  const wet = player.level === 'cellar' ? 2 : 1;
+  listener.hear(player.x, player.z, player.level, LOUDNESS[pace] * wet);
+};
 const player = { x: 0, z: 0, level: 'ground', look: { x: 0, z: -1 }, move: { x: 0, z: -1 }, moving: 0 };
 const setLevel = (name) => {
   player.level = name;
@@ -173,6 +182,8 @@ function startNight(n) {
   moth.x = 15;
   moth.z = 4;
   stillOne.active = def.things.includes('still');
+  listener.active = def.things.includes('listener');
+  listener.appearAt(5.0, 12.0, 'cellar');
   stillOne.level = 'attic';
   stillOne.x = 3.5;
   stillOne.z = 5;
@@ -191,6 +202,7 @@ function stats() {
 
 const CAUGHT_BY = {
   unlit: { headline: 'YOUR LIGHT HAD FADED', line: (room) => `It was standing in ${room} where the paint had gone dark.`, figure: './assets/figures/unlit-reaching.png' },
+  listener: { headline: 'IT HEARD YOU', line: (room) => `Something in ${room} had been listening for your footsteps.`, figure: './assets/figures/listener-rising.png' },
   still: { headline: 'IT MOVED WHEN YOU DID', line: (room) => `The sheet in ${room} had followed every step you took.`, figure: './assets/figures/still-reaching.png' },
 };
 
@@ -229,7 +241,7 @@ function nightDone() {
     return;
   }
   const next = plan.night + 1;
-  const newThing = { 1: 'Something new is in the house tonight. It follows the brightest light, and drinks it.', 2: 'Something under a sheet has come down from the attic. It only moves when you do.' }[next];
+  const newThing = { 1: 'Two new things are in the house tonight. One follows the brightest light, and drinks it. One is blind, and listens for your steps.', 2: 'Something under a sheet has come down from the attic. It only moves when you do.' }[next];
   ends.nightCard({ night: next, nightName: NIGHTS[next].name, newThing, rule: 'It still remembers what it learned of you.' });
   ends.onDismiss = () => {
     ends.hide();
@@ -273,7 +285,10 @@ function daubAhead() {
     x = player.x;
     z = player.z;
   }
-  if (paint.daub(x, LEVELS[lv].floor, z, lv)) sound.pickup();
+  if (paint.daub(x, LEVELS[lv].floor, z, lv)) {
+    sound.pickup();
+    listener.hear(player.x, player.z, lv, LOUDNESS.tin);
+  }
 }
 
 /** Moves tonight's plan on, and lets the house answer a finished errand. */
@@ -339,11 +354,13 @@ function step(dt) {
       const s = reach.stair;
       const toLevel = levelOfRoom(s.toRoom);
       setLevel(toLevel);
+      listener.hear(s.tx, s.tz, toLevel, LOUDNESS.ladder);
       controls.placeAt(s.tx, s.tz, s.yaw, 0, LEVELS[toLevel].floor);
       sound.creak(null, 0.5);
     } else if (reach.kind === 'music') {
       const mb = game.rooms.nursery;
       glow.glowPatch(mb.starCeiling.x, mb.starCeiling.y, mb.starCeiling.z, mb.starCeiling.radius, 1);
+      listener.hear(mb.musicBox.x, mb.musicBox.z, 'ground', LOUDNESS.music);
       sound.pickup();
     }
   }
@@ -358,6 +375,7 @@ function step(dt) {
     moth.update(dt, player);
     const moved = controls.moving * dt;
     if (game.mode === 'play' && stillOne.update(dt, player, moved, controls.pace === 'hurry') === 'caught') caught(room?.name ?? 'the dark', 'still');
+    if (game.mode === 'play' && listener.update(dt, player) === 'caught') caught(room?.name ?? 'the dark', 'listener');
   }
   const r = game.rooms;
   const danger = unlit.active && unlit.level === 'ground' && game.mode === 'play' ? unlit : null;
@@ -368,6 +386,7 @@ function step(dt) {
   if (r.cellar) cellarBulb(r.cellar, dt);
   moth.render(camera);
   stillOne.render(camera, controls.moving > 0.1);
+  listener.render(camera);
   if (unlit.active && unlit.level === player.level && playerCanSee(glow, player, unlit.x, unlit.z)) housePlan.sighted('unlit', unlit.x, unlit.z, unlit.level, clock);
   if (housePlan.open) {
     const seen = pickups.items.filter((it) => it.kind !== 'goal' && game.entered.has(roomAt(it.x, it.z, it.level)?.id));
@@ -377,7 +396,7 @@ function step(dt) {
   unlit.render(camera, Math.min(1, nearGlow * 2));
   pickups.spin(clock);
   const glowAround = glow.floorCharge(player.x, player.z, player.level, 1.75);
-  hud.update(dt, { battery, torch, paint, glowAround, night: plan.night, nightName: plan.def.name, roomName: room?.name ?? '', goal: plan.goalText(), prompt: reach?.words });
+  hud.update(dt, { noise: listener.noise, battery, torch, paint, glowAround, night: plan.night, nightName: plan.def.name, roomName: room?.name ?? '', goal: plan.goalText(), prompt: reach?.words });
   sound.update(dt, Math.min(1, director.pressure), director.hush, camera.position, controls.yaw);
 }
 
@@ -517,4 +536,4 @@ function stageShot(name) {
 }
 
 boot();
-window.__game = { paint, daubAhead, caught, lunge, moth, stillOne, housePlan, controls, torch, battery, scene, camera, renderer, glow, unlit, director, habits, plan, pickups, game, step, setLevel, stageShot, startNight };
+window.__game = { listener, paint, daubAhead, caught, lunge, moth, stillOne, housePlan, controls, torch, battery, scene, camera, renderer, glow, unlit, director, habits, plan, pickups, game, step, setLevel, stageShot, startNight };

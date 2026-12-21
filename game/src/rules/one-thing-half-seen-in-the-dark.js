@@ -76,11 +76,12 @@ export const PAINTED_CARDS = {
   moth: ['./assets/figures/moth-resting.png', './assets/figures/moth-spread.png'],
   still: ['./assets/figures/still-standing.png', './assets/figures/still-reaching.png'],
   decoy: ['./assets/figures/sheet-armchair.png', './assets/figures/sheet-coatrack.png'],
+  listener: ['./assets/figures/listener-listening.png', './assets/figures/listener-rising.png'],
 };
 /** Card width over height for each kind's painted cards. */
-const CARD_ASPECT = { unlit: 2 / 3, moth: 3 / 4, still: 3 / 8, decoy: 3 / 8 };
+const CARD_ASPECT = { unlit: 2 / 3, moth: 3 / 4, still: 3 / 8, decoy: 3 / 8, listener: 3 / 4 };
 /** How far below the card's bottom edge the painted feet stand, as a fraction of its height. */
-const CARD_FOOT = { unlit: 0, moth: 0, still: 0.067, decoy: 0.067 };
+const CARD_FOOT = { unlit: 0, moth: 0, still: 0.067, decoy: 0.067, listener: 0.05 };
 
 const loader = new THREE.TextureLoader();
 

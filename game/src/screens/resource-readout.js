@@ -35,6 +35,7 @@ export class ResourceReadout {
         <div class="row"><span class="label">REACH</span><span class="big" data-k="reach">6.2 m</span><span data-k="beam" style="font-size:14px;letter-spacing:2px;color:#8fb9a6">WIDE</span></div>
         <div class="row"><span class="label">AFTERGLOW</span><span class="bar"><i data-k="glow"></i></span><span data-k="glowpct">0%</span></div>
         <div class="row"><span class="label">SPARES</span><span data-k="spares" style="font-size:20px">▮</span></div>
+        <div class="row"><span class="label">NOISE</span><span class="bar"><i data-k="noise"></i></span><span data-k="noiseword" style="font-size:14px;letter-spacing:2px;color:#8fb9a6">QUIET</span></div>
         <div class="row"><span class="label">PAINT</span><span data-k="paint" style="font-size:20px">◆</span><span data-k="daub" style="font-size:14px;letter-spacing:2px;color:#8fb9a6"></span></div>
       </div>
       <div class="goal" data-k="goal"></div>
@@ -52,7 +53,7 @@ export class ResourceReadout {
     this.root.style.display = on ? '' : 'none';
   }
 
-  update(dt, { battery, torch, paint, glowAround, night, nightName, roomName, goal, prompt }) {
+  update(dt, { noise = 0, battery, torch, paint, glowAround, night, nightName, roomName, goal, prompt }) {
     const pct = battery.percent;
     this.k.battery.style.width = `${pct}%`;
     this.k.pct.textContent = `${pct}%`;
@@ -61,6 +62,8 @@ export class ResourceReadout {
     this.k.glow.style.width = `${Math.round(glowAround * 100)}%`;
     this.k.glowpct.textContent = `${Math.round(glowAround * 100)}%`;
     this.k.spares.textContent = battery.spares > 0 ? '▮ '.repeat(battery.spares).trim() : 'NONE';
+    this.k.noise.style.width = `${Math.round(noise * 100)}%`;
+    this.k.noiseword.textContent = noise > 0.6 ? 'LOUD' : noise > 0.15 ? 'HEARD' : 'QUIET';
     if (paint) {
       this.k.paint.textContent = paint.tins > 0 ? '◆ '.repeat(paint.tins).trim() : 'NONE';
       const fresh = paint.fresh();

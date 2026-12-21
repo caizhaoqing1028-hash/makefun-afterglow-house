@@ -22,7 +22,7 @@ export const NIGHTS = [
   },
   {
     name: 'The Photographs',
-    things: ['unlit', 'moth'],
+    things: ['unlit', 'moth', 'listener'],
     start: { x: 9, z: 16.6, yaw: 0, level: 'ground' },
     spares: 2,
     tins: 1,
@@ -36,7 +36,7 @@ export const NIGHTS = [
   },
   {
     name: 'The Door',
-    things: ['unlit', 'moth', 'still'],
+    things: ['unlit', 'moth', 'still', 'listener'],
     start: { x: 9, z: 16.6, yaw: 0, level: 'ground' },
     spares: 1,
     tins: 1,
