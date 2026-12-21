@@ -293,22 +293,27 @@ export class HousePlan {
   }
 
   /**
-   * The plan in the corner of your eye: the storey around you, eight metres each way, the glow
+   * The plan in the corner of your eye: the storey around you, eleven metres each way, the glow
    * still held in the floor, the way to the next errand, and where things were seen.
    */
   drawMini(canvas, { glow, player, goals, time }) {
     const { PLAN_ROOMS, DOORS_FOR_PLAN } = this.drawing;
     const g = canvas.getContext('2d');
     const size = canvas.width;
-    const r = 8;
+    const r = 11;
     const k = size / (r * 2);
-    const X = (x) => (x - player.x + r) * k;
-    const Z = (z) => (z - player.z + r) * k;
+    // The window keeps to the house: it follows you but stops at the storey's edges.
+    const here = PLAN_ROOMS.filter((q) => q.level === player.level && !q.outdoor);
+    const span = (lo, hi, at) => (hi - lo <= 2 * r ? (lo + hi) / 2 : Math.min(hi - r, Math.max(lo + r, at)));
+    const cx = span(Math.min(...here.map((q) => q.x0)) - 0.5, Math.max(...here.map((q) => q.x1)) + 0.5, player.x);
+    const cz = span(Math.min(...here.map((q) => q.z0)) - 0.5, Math.max(...here.map((q) => q.z1)) + 0.5, player.z);
+    const X = (x) => (x - cx + r) * k;
+    const Z = (z) => (z - cz + r) * k;
     g.clearRect(0, 0, size, size);
     g.fillStyle = 'rgba(2,7,6,0.72)';
     g.fillRect(0, 0, size, size);
-    for (let z = Math.floor(player.z - r); z < player.z + r; z += 0.5) {
-      for (let x = Math.floor(player.x - r); x < player.x + r; x += 0.5) {
+    for (let z = Math.floor(cz - r); z < cz + r; z += 0.5) {
+      for (let x = Math.floor(cx - r); x < cx + r; x += 0.5) {
         const c = glow.floorCharge(x + 0.25, z + 0.25, player.level);
         if (c <= 0.02) continue;
         g.fillStyle = `rgba(140,255,192,${0.15 + c * 0.6})`;
@@ -351,12 +356,12 @@ export class HousePlan {
     }
     g.fillStyle = '#ffffff';
     g.beginPath();
-    g.arc(size / 2, size / 2, 4, 0, Math.PI * 2);
+    g.arc(X(player.x), Z(player.z), 4, 0, Math.PI * 2);
     g.fill();
     g.strokeStyle = '#ffffff';
     g.beginPath();
-    g.moveTo(size / 2, size / 2);
-    g.lineTo(size / 2 + player.look.x * 16, size / 2 + player.look.z * 16);
+    g.moveTo(X(player.x), Z(player.z));
+    g.lineTo(X(player.x) + player.look.x * 16, Z(player.z) + player.look.z * 16);
     g.stroke();
     g.fillStyle = '#8cffc0';
     g.font = '12px Georgia';
