@@ -205,14 +205,28 @@ function stillCaughtShot(api) {
   unlit.active = false;
   moth.active = false;
   listener.active = false;
-  // Half a minute of the night before it comes down: the beam kept to one side (it learns that).
+  // A minute of the night, as far as the nursery, before it comes down: the beam kept to one side (it learns that).
   stillOne.active = false;
-  walk(api, [[9.0, 15.0], [12.8, 15.0], [9.0, 15.0], [5.4, 15.0], [9.0, 15.0], [9.0, 9.0], [7.2, 9.0], [5.0, 8.6], [7.2, 9.0], [9.0, 9.4], [9.0, 16.4]], { side: Math.PI / 4 });
+  walk(api, [[9.0, 15.0], [12.8, 15.0], [9.0, 15.0], [5.4, 15.0], [9.0, 15.0], [9.0, 9.0], [7.2, 9.0], [5.0, 8.6], [5.0, 5.4], [5.6, 2.6], [5.0, 5.4], [5.0, 8.6], [7.2, 9.0], [9.0, 9.4], [9.0, 16.4]], { side: Math.PI / 4 });
   // Then it has come down behind you; you walk on, turn back up the hall, and walk into it.
   stillOne.active = true;
   walk(api, [[9.0, 17.0]]);
   for (let i = 0; i < 20 && api.game.mode === 'play'; i += 1) play(api, 1, { keys: ['KeyW'], toward: [stillOne.x, stillOne.z] });
   while (api.game.mode === 'lunge') if (api.lunge.update(1 / FPS, api.camera)) api.game.afterLunge();
+}
+
+/**
+ * Half a minute of the first night before the cover's frame, played with the real controls: in
+ * through the dining room, the shop and up the hall with the beam kept right of the way, ending in
+ * the parlour where the cover begins. The house learns what it would have learned of you.
+ */
+export function aFirstHalfMinute(api) {
+  const { unlit, game } = api;
+  unlit.active = false;
+  game.mode = 'play';
+  walk(api, [[9.0, 15.0], [12.8, 15.0], [9.0, 15.0], [5.4, 15.0], [9.0, 15.0], [9.0, 9.0], [7.2, 9.0], [4.4, 9.0], [3.6, 10.6]], { side: Math.PI / 4 });
+  play(api, 1.5);
+  game.mode = 'shot';
 }
 
 export const PLAYED_SHOTS = { plan: planShot, attic: atticShot, caught: caughtShot, paint: paintShot, still: stillShot, moth: mothShot, stillcaught: stillCaughtShot };

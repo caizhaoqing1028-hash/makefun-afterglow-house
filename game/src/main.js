@@ -40,7 +40,7 @@ import { PASSAGE_MODELS, dressPassages, porchLight } from './rooms/passages.js';
 import { UNDER_MODELS, dressUnderTheHouse, underTheHouse } from './rooms/under-the-house.js';
 import { UPSTAIRS_MODELS, dressUpstairs, upstairsOnNight } from './rooms/upstairs.js';
 import { GARDEN_MODELS, dressGarden, gardenStirs } from './rooms/garden.js';
-import { PLAYED_SHOTS } from './shots/played-screenshots.js';
+import { PLAYED_SHOTS, aFirstHalfMinute } from './shots/played-screenshots.js';
 
 const params = new URLSearchParams(location.search);
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -446,7 +446,7 @@ function step(dt) {
   // Labels on what you can see of the things in the dark, and the plan in the corner.
   const seen = [];
   for (const [t, name, rule, head] of [
-    [unlit, 'THE UNLIT · HALF SEEN', 'it stands only where your light has faded', 1.9],
+    [unlit, 'THE UNLIT · HALF SEEN', `it stands only where your light has faded${habits.learned.has('unlitSide') ? '<br>and comes from the side you leave dark' : ''}`, 1.9],
     [moth, 'THE MOTH', 'it drinks the brightest light', 1.5],
     [listener, 'THE LISTENER', 'blind · it hears every step', 1.0],
     [stillOne, 'A SHEET?', 'one of them moves when you do', 1.7],
@@ -581,6 +581,7 @@ function stageShot(name) {
   startNight(0);
   game.mode = 'shot';
   if (name === 'cover') {
+    aFirstHalfMinute({ controls, torch, step, game, unlit });
     // Walk in from the parlour sweeping the torch, light up Ivy's room, then hold the beam on
     // the cot while the parlour's paint dies behind you. The Unlit takes the faded doorway.
     const walk = [
