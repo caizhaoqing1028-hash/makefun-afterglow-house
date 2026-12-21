@@ -263,13 +263,21 @@ const DRAW = {
     grime(g, s, rand, 2);
   },
   stripe(g, s, rand) {
-    g.fillStyle = '#5e5d58';
-    g.fillRect(0, 0, s, s);
+    // The hall's paper: a faded tone-on-tone stripe, darker where hands brushed along it.
+    paper(g, s, rand, [80, 80, 74]);
     for (let i = 0; i < 8; i += 1) {
-      g.fillStyle = i % 2 ? 'rgba(25,24,22,0.35)' : 'rgba(200,196,186,0.12)';
+      g.fillStyle = i % 2 ? 'rgba(25,24,22,0.14)' : 'rgba(200,196,186,0.05)';
       g.fillRect((i / 8) * s, 0, s / 16, s);
+      g.fillStyle = 'rgba(25,24,22,0.1)';
+      g.fillRect((i / 8) * s + s / 12, 0, 2, s);
     }
-    grime(g, s, rand, 1.2);
+    const hands = g.createLinearGradient(0, s * 0.45, 0, s * 0.7);
+    hands.addColorStop(0, 'rgba(0,0,0,0)');
+    hands.addColorStop(0.5, 'rgba(10,9,8,0.12)');
+    hands.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = hands;
+    g.fillRect(0, s * 0.45, s, s * 0.25);
+    foxing(g, s, rand, 1);
   },
   blackpaint(g, s, rand) {
     g.fillStyle = '#1c1d1d';

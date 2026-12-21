@@ -11,7 +11,7 @@ import { furnisher, placePiece } from './furniture-catalogue.js';
 import { clockFace, TickingClocks } from './clock-faces.js';
 import { DAMP, stainWall } from './wear-and-decay.js';
 
-export const SHOP_MODELS = ['shop_counter', 'watch_bench', 'wall_clock_round', 'regulator_clock', 'mantel_clock', 'carriage_clock', 'shop_shelves', 'trapdoor', 'stool', 'longcase_clock'];
+export const SHOP_MODELS = ['shop_counter', 'watch_bench', 'wall_clock_round', 'regulator_clock', 'mantel_clock', 'carriage_clock', 'shop_shelves', 'trapdoor', 'stool', 'longcase_clock', 'sideboard', 'crate_stack'];
 
 /** Where each wall clock hangs: wall, metres along it, height of its centre (or base), scale. */
 const WALL_CLOCKS = [
@@ -58,14 +58,19 @@ export function dressClockShop(group, colliders, sound) {
     else clocks.add(clockFace(piece, 0.128, [0, 0.79, 0.058], { style: style % 9, pendulum: { top: 0.58, length: 0.36, z: 0.0 } }));
     style += 1;
   }
-  // Mantel clocks waiting on the shelves for mending.
-  for (const [x, shelfY, yaw] of [[4.3, 0.546, 0.1], [5.15, 0.546, -0.15], [4.6, 0.966, 0.05]]) {
-    const piece = placePiece('mantel_clock', x, y, 12.27, yaw, { lift: shelfY + 0.055 });
+  // Mantel clocks waiting on the shelves for mending, and two more on the cabinet by the bench.
+  const mantels = [[4.3, 12.27, 0.546, 0.1], [5.15, 12.27, 0.546, -0.15], [4.6, 12.27, 0.966, 0.05]].map(([x, z, lift, yaw]) => ({ x, z, lift, yaw }));
+  put('sideboard', room.x0 + 0.08 + 0.25, 13.25, Math.PI / 2);
+  mantels.push({ x: 0.36, z: 12.66, lift: 0.936, yaw: Math.PI / 2 + 0.1 }, { x: 0.36, z: 13.1, lift: 0.936, yaw: Math.PI / 2 - 0.12 });
+  for (const m of mantels) {
+    const piece = placePiece('mantel_clock', m.x, y, m.z, m.yaw, { lift: m.lift + 0.055 });
     group.add(piece);
     piece.updateMatrixWorld(true);
     clocks.add(clockFace(piece, 0.07, [0, 0.15, 0.072], { style: style % 9 }));
     style += 1;
   }
+  // Crates of clocks sent in for mending, never collected, under the shop window.
+  put('crate_stack', 2.0, 17.35, 0.15, { scale: 0.8 });
   stainWall(group, DAMP, 6.0, y + 2.1, room.z1 - 0.08, 'south', 1.6, 1.4);
   stainWall(group, DAMP, room.x0 + 0.08, y + 2.15, 16.8, 'west', 1.4, 1.3, true);
   return { clocks, trapdoor: { x: 1.2, z: 16.8 } };
