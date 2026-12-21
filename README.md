@@ -12,13 +12,16 @@ every wall of his house with the luminous paint he used on clock dials, so his d
 never be in the dark. Your torch charges the paint; it glows green behind you and slowly dies.
 The thing that lives in the house can only stand where the glow has gone out.
 
-- **8 rooms**: the clock shop, the nursery, the parlour, the dining room, the darkroom, the
-  conservatory, the attic and the cellar, each with its own story and its own trick.
+- **12 rooms**: the clock shop, the nursery, the parlour, the dining room, the darkroom, the
+  conservatory, the attic, the cellar, Father's paint room, the coal store and its well, the
+  Merrows' bedroom and the bathroom, each with its own story and its own trick.
 - **3 nights**: Father's notebooks; the photographs; the door.
-- **3 things in the dark**: the Unlit (stands where the light faded), the Moth (drinks the
-  brightest light), the Still One (moves only when you do).
+- **4 things in the dark**: the Unlit (stands where the light faded), the Moth (drinks the
+  brightest light), the Still One (moves only when you do), the Listener (blind; it hears you).
 - **4 habits it learns**: the side you never light, the door you always use, the room you rest
   in, how often you narrow the beam.
+- Father's tins of luminous paint (Q daubs a patch it cannot stand on), wardrobes to hide in,
+  and the house plan (M) that shows the way to your next errand door by door.
 
 ## Play
 
@@ -28,8 +31,8 @@ node serve.ts
 
 Then open http://localhost:8080 in desktop Chrome and click to go in.
 
-WASD walk · mouse look · F torch · hold right mouse to narrow the beam · Shift hurry · Ctrl creep ·
-E take, hold to use · R change battery · M the house plan
+WASD walk · mouse look (or drag, or ← →) · F torch · hold right mouse to narrow the beam · Shift hurry ·
+Ctrl creep · E take, hold to use, hide · Q daub paint · R change battery · M the house plan
 
 ## How it is made
 

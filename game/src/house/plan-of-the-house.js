@@ -16,10 +16,10 @@ export const STAIR_MARKS = STAIRS.map((s) => ({
   x: s.x,
   z: s.z,
   level: ROOMS.find((r) => r.id === s.room).level,
-  word: s.toRoom === 'attic' ? 'LADDER UP' : s.toRoom === 'cellar' ? 'STAIR DOWN' : 'WAY UP',
+  word: s.toRoom === 'attic' ? 'LADDER UP' : s.id === 'stairs-up' ? 'STAIRS UP' : s.toRoom === 'cellar' ? 'STAIR DOWN' : 'WAY DOWN',
 }));
 
-export const LEVEL_NAMES = { ground: 'ground floor', attic: 'attic', cellar: 'cellar' };
+export const LEVEL_NAMES = { ground: 'ground floor', attic: 'upstairs', cellar: 'under the house' };
 
 /** The attic's eaves, drawn as hatched bands where the roof is too low to stand. */
 export const CEILING_GUIDES = {

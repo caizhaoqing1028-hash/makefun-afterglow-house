@@ -38,6 +38,7 @@ import { ATTIC_MODELS, atticOnNight, dressAttic, rockTheChair, sheetedShapes } f
 import { CELLAR_MODELS, cellarBulb, cellarOnNight, dressCellar } from './rooms/cellar.js';
 import { PASSAGE_MODELS, dressPassages, porchLight } from './rooms/passages.js';
 import { UNDER_MODELS, dressUnderTheHouse, underTheHouse } from './rooms/under-the-house.js';
+import { UPSTAIRS_MODELS, dressUpstairs, upstairsOnNight } from './rooms/upstairs.js';
 import { PLAYED_SHOTS } from './shots/played-screenshots.js';
 
 const params = new URLSearchParams(location.search);
@@ -86,6 +87,7 @@ const plan = new NightPlan();
 const hiding = new HidingPlaces([
   { x: 5.3, z: 1.25, level: 'ground', yaw: Math.PI, words: "Ivy's wardrobe" },
   { x: 12.5, z: 1.25 + 10, level: 'ground', yaw: Math.PI, words: 'the china cupboard' },
+  { x: 5.0, z: 16.75, level: 'attic', yaw: 0, words: 'their wardrobe' },
 ]);
 const slit = document.createElement('div');
 slit.style.cssText = 'position:fixed;inset:0;display:none;pointer-events:none;z-index:4;background:linear-gradient(90deg,#000 0%,#000 47.5%,rgba(0,0,0,0) 49%,rgba(0,0,0,0) 51%,#000 52.5%,#000 100%)';
@@ -445,7 +447,7 @@ async function boot() {
   await loadCatalogue([...new Set([
     'cot', 'rocking_horse', 'bookshelf', 'music_box', 'letter_blocks', 'star_ball', 'braided_rug', 'teddy_bear', 'panelled_door',
     'notebook', 'battery', 'film_canister', 'door_key', 'fuse', 'paint_tin',
-    ...SHOP_MODELS, ...PARLOUR_MODELS, ...DINING_MODELS, ...DARKROOM_MODELS, ...CONSERVATORY_MODELS, ...ATTIC_MODELS, ...CELLAR_MODELS, ...PASSAGE_MODELS, ...UNDER_MODELS,
+    ...SHOP_MODELS, ...PARLOUR_MODELS, ...DINING_MODELS, ...DARKROOM_MODELS, ...CONSERVATORY_MODELS, ...ATTIC_MODELS, ...CELLAR_MODELS, ...PASSAGE_MODELS, ...UNDER_MODELS, ...UPSTAIRS_MODELS,
   ])]);
   const groupOf = (id) => house.roomGroups.get(id);
   const r = game.rooms;
@@ -459,6 +461,8 @@ async function boot() {
   r.cellar = dressCellar(groupOf('cellar'), colliders);
   r.passages = dressPassages(groupOf('hall'), colliders);
   r.under = dressUnderTheHouse(groupOf('paintroom'), colliders);
+  r.upstairs = dressUpstairs(groupOf('bedroom'), colliders, groupOf('hall'), colliders);
+  roomChanges.register('upstairs', (n) => upstairsOnNight(r.upstairs, n));
   r.reflect = glassReflection(scene, unlit.figure, sound);
   r.sheets = sheetedShapes(scene, beamUniforms);
   roomChanges.register('nursery', (n) => {

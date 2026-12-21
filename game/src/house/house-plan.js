@@ -29,6 +29,9 @@ export const ROOMS = [
   { id: 'entry', name: 'The Front Hall', level: 'ground', x0: 7, x1: 11, z0: 12, z1: 18, walls: 'wall-hall', floor: 'floor-entry', counted: false },
   { id: 'attic', name: 'The Attic', level: 'attic', x0: 0, x1: 11, z0: 0, z1: 10, walls: 'wall-attic', floor: 'floor-attic', counted: true, roof: 'pitched' },
   { id: 'cellar', name: 'The Cellar', level: 'cellar', x0: 0, x1: 9, z0: 9, z1: 18, walls: 'wall-cellar', floor: 'floor-cellar', counted: true, wet: true },
+  { id: 'landing', name: 'The Landing', level: 'attic', x0: 7, x1: 11, z0: 10, z1: 14, walls: 'wall-hall', floor: 'floor-boards-dark', counted: false },
+  { id: 'bedroom', name: "The Merrows' Bedroom", level: 'attic', x0: 0, x1: 7, z0: 10, z1: 18, walls: 'wall-parlour', floor: 'floor-boards', counted: true },
+  { id: 'bathroom', name: 'The Bathroom', level: 'attic', x0: 7, x1: 11, z0: 14, z1: 18, walls: 'tiles-white', floor: 'floor-entry', counted: true },
   { id: 'paintroom', name: "Father's Paint Room", level: 'cellar', x0: 9, x1: 18, z0: 9, z1: 13.5, walls: 'wall-cellar', floor: 'floor-cellar', counted: true },
   { id: 'coalstore', name: 'The Coal Store', level: 'cellar', x0: 9, x1: 18, z0: 13.5, z1: 18, walls: 'wall-cellar', floor: 'floor-cellar', counted: true, wet: true },
 ];
@@ -44,6 +47,8 @@ export const DOORS = [
   { a: 'parlour', b: 'nursery', at: 5 },
   { a: 'parlour', b: 'shop', at: 2 },
   { a: 'dining', b: 'conservatory', at: 15.5 },
+  { a: 'landing', b: 'bedroom', at: 12 },
+  { a: 'landing', b: 'bathroom', at: 9 },
   { a: 'cellar', b: 'paintroom', at: 11.2 },
   { a: 'cellar', b: 'coalstore', at: 15.2 },
   { a: 'paintroom', b: 'coalstore', at: 13.6 },
@@ -56,6 +61,8 @@ export const DOORS = [
 export const STAIRS = [
   { id: 'attic-ladder', room: 'hall', x: 10.35, z: 7.0, toRoom: 'attic', tx: 9.4, tz: 6.4, yaw: Math.PI / 2, label: 'climb the ladder' },
   { id: 'attic-down', room: 'attic', x: 10.2, z: 7.1, toRoom: 'hall', tx: 9.6, tz: 7.4, yaw: Math.PI, label: 'go down the ladder' },
+  { id: 'stairs-up', room: 'hall', x: 10.4, z: 8.7, toRoom: 'landing', tx: 9.0, tz: 11.6, yaw: Math.PI / 2, label: 'climb the stairs' },
+  { id: 'stairs-down', room: 'landing', x: 10.4, z: 11.2, toRoom: 'hall', tx: 9.6, tz: 8.7, yaw: Math.PI / 2, label: 'go down the stairs' },
   { id: 'cellar-trap', room: 'shop', x: 1.2, z: 16.8, toRoom: 'cellar', tx: 1.3, tz: 13.5, yaw: 0, label: 'go down to the cellar' },
   { id: 'cellar-up', room: 'cellar', x: 1.2, z: 13.85, toRoom: 'shop', tx: 2.0, tz: 16.6, yaw: -Math.PI / 2, label: 'climb to the shop' },
 ];
@@ -73,6 +80,8 @@ export const WINDOWS = [
   { room: 'dining', side: 'south', at: 14.5 },
   { room: 'dining', side: 'east', at: 14 },
   { room: 'attic', side: 'west', at: 4.5, small: true },
+  { room: 'bedroom', side: 'west', at: 14 },
+  { room: 'bathroom', side: 'east', at: 16, small: true },
 ];
 
 export function roomRect(room) {

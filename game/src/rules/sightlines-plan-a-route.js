@@ -229,7 +229,7 @@ export class HousePlan {
     py += h * 0.03;
     g.fillStyle = '#6f9c88';
     g.font = `${Math.round(h * 0.017)}px Georgia`;
-    g.fillText('8 ROOMS × 3 NIGHTS × 3 THINGS × 4 HABITS', px, py);
+    g.fillText('12 ROOMS × 3 NIGHTS × 4 THINGS × 4 HABITS', px, py);
     g.fillText('M TO CLOSE · THE PAINT KEEPS FADING WHILE YOU READ', px, py + h * 0.03);
     // The other storeys, small: their rooms, the glow still held there, errands and sightings.
     const others = Object.keys(LEVEL_NAMES).filter((lv) => lv !== player.level);

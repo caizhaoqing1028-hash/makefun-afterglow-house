@@ -90,7 +90,46 @@ def easel():
     return s3d.group("easel", wood, board)
 
 
-PIECES = {"coal_heap": coal_heap, "well": well, "easel": easel}
+def enamel_white(seed=190):
+    chips = s3d.pattern("cells", 20, seed=seed).levels(0.85, 0.97)
+    stain = s3d.pattern("perlin", 80, octaves=3, seed=seed + 1)
+    return s3d.texture(200, px=256, height=-0.1 * chips,
+                       color=(0.75 + 0.2 * stain - 0.9 * chips, "#121212", "#5c5a54", "#a29f96"), roughness=(stain, 0.15, 0.45))
+
+
+def clawfoot_bath():
+    """A roll-top bath on four iron claw feet, a dark tide line inside, a plug chain."""
+    tub = s3d.loft("bath_tub", s3d.station(0, 1500, 640, n=3), s3d.station(420, 1650, 760, n=3), s3d.station(560, 1700, 790, n=3), tip=("flat", "flat"))
+    tub = s3d.shell(tub, 25, open="end")
+    tub = s3d.at(tub, z=160)
+    rim = s3d.at(s3d.torus("bath_rim", 1700, 50), z=720)
+    s3d.scale(rim, (1.0, 0.465, 1.0))
+    body = s3d.group("bath_body", tub, rim)
+    finish(body, "ceramic", enamel_white())
+    feet = [s3d.at(s3d.loft("claw_foot", s3d.station(0, 70, 70), s3d.station(80, 50, 50), s3d.station(170, 90, 80), tip=("round", "flat")), x=sx * 560, y=sy * 200) for sx in (-1, 1) for sy in (-1, 1)]
+    taps = [s3d.at(s3d.wire("bath_tap", [(0, 0, 0), (0, 0, 120), (60, 0, 160)], 30, fillet=30), x=-760, y=sy * 90, z=720) for sy in (-1, 1)]
+    chain = s3d.at(s3d.wire("plug_chain", [(-600, 0, 720), (-640, 0, 500), (-620, 0, 200)], 6), z=0)
+    metal = s3d.group("bath_metal", *feet, *taps, chain)
+    finish(metal, "painted_metal", tarnished_metal(seed=191))
+    water = s3d.at(s3d.box("bath_water", 1350, 520, 6), z=420)
+    s3d.soften(water, 3)
+    s3d.material(water, "water", color="#121512")
+    return s3d.group("clawfoot_bath", body, metal, water)
+
+
+def basin():
+    """A pedestal basin with a cracked bowl; the game hangs the mirror over it."""
+    pedestal = s3d.revolve("basin_pedestal", [(0, 0), (160, 0), (110, 60), (90, 600), (130, 700), (0, 700)])
+    bowl = s3d.at(s3d.shell(s3d.loft("basin_bowl", s3d.station(0, 300, 260, n=3), s3d.station(140, 600, 460, n=3), s3d.station(170, 620, 480, n=3), tip=("round", "flat")), 22, open="end"), z=690)
+    china = s3d.group("basin_china", pedestal, bowl)
+    finish(china, "ceramic", enamel_white(seed=192))
+    taps = [s3d.at(s3d.wire("basin_tap", [(0, 0, 0), (0, 0, 90), (0, -60, 120)], 22, fillet=20), x=sx * 140, y=180, z=860) for sx in (-1, 1)]
+    metal = s3d.group("basin_metal", *taps)
+    finish(metal, "painted_metal", tarnished_metal(seed=193))
+    return s3d.group("basin", china, metal)
+
+
+PIECES = {"coal_heap": coal_heap, "well": well, "easel": easel, "clawfoot_bath": clawfoot_bath, "basin": basin}
 
 
 if __name__ == "__main__":
