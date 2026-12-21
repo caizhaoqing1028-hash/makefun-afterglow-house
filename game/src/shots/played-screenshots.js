@@ -179,9 +179,10 @@ function stillShot(api) {
   if (api.game.mode === 'play') {
     // Stop, and look straight at them: which of the sheets was it?
     api.controls.yaw = Math.atan2(-(stillOne.x - api.controls.position.x), -(stillOne.z - api.controls.position.z)) - 0.12;
-    play(api, 0.2, { pitch: -0.12 });
+    // The beam narrowed on them: brighter where it falls, darker everywhere else.
+    play(api, 0.6, { pitch: -0.12, narrow: true });
     document.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyH' }));
-    play(api, 0.05, { pitch: -0.12 });
+    play(api, 0.05, { pitch: -0.12, narrow: true });
     freeze(api);
   }
   while (api.game.mode === 'lunge') if (api.lunge.update(1 / FPS, api.camera)) api.game.afterLunge();
