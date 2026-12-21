@@ -1,6 +1,6 @@
 // Screenshots that are played, not posed: each drives the real controls (keys held down, the
 // view turned toward the next waypoint), the real torch and the real rules for a stretch of a
-// night, then stops on the frame. Open the game with ?shot=plan, ?shot=attic or ?shot=caught.
+// night, then stops on the frame. Open the game with ?shot=cover, moth, paint or stillcaught (the four in screenshots/).
 
 const FPS = 30;
 
@@ -143,7 +143,7 @@ function paintShot(api) {
   // paint room; then a tin daubed on the floor toward the door of the coal store.
   walk(api, [[3.0, 12.0], [8.3, 11.2], [10.4, 11.2], [13.5, 10.4]], { creep: true });
   // It has heard nothing: it is where it always waits, by the well, crouched to listen.
-  listener.appearAt(12.9, 14.9, 'cellar');
+  listener.appearAt(13.0, 14.1, 'cellar');
   api.controls.yaw = Math.atan2(-(listener.x - api.controls.position.x), -(listener.z - api.controls.position.z)) + 0.05;
   play(api, 0.3, { pitch: -0.5 });
   api.daub();
@@ -220,7 +220,7 @@ function stillCaughtShot(api) {
  * through the dining room, the shop and up the hall with the beam kept right of the way, ending in
  * the parlour where the cover begins. The house learns what it would have learned of you.
  */
-export function aFirstHalfMinute(api) {
+function aFirstHalfMinute(api) {
   const { unlit, game } = api;
   unlit.active = false;
   game.mode = 'play';
@@ -229,4 +229,61 @@ export function aFirstHalfMinute(api) {
   game.mode = 'shot';
 }
 
-export const PLAYED_SHOTS = { plan: planShot, attic: atticShot, caught: caughtShot, paint: paintShot, still: stillShot, moth: mothShot, stillcaught: stillCaughtShot };
+/**
+ * The cover, on the first night: half a minute played for real, then in from the parlour sweeping
+ * the torch, lighting Ivy's room and holding the beam on the cot while the parlour's paint dies
+ * behind you. The Unlit takes the faded doorway.
+ */
+function coverShot(api) {
+  const { controls, step, game, unlit, listener, startNight } = api;
+  startNight(0);
+  game.mode = 'shot';
+  aFirstHalfMinute(api);
+  // Walk in from the parlour sweeping the torch, light up Ivy's room, then hold the beam on
+  // the cot while the parlour's paint dies behind you. The Unlit takes the faded doorway.
+  const path = [
+    [3.6, 10.6, -0.3, 0.1], [4.2, 9.2, 0.25, 0.0], [5.0, 8.2, -1.2, 0.2], [5.2, 7.8, -1.75, 0.35],
+    [5.1, 7.2, -1.3, 0.1], [5.0, 6.6, -0.4, 0.05], [5.0, 5.4, 0.2, 0.3], [4.0, 3.9, 0.6, 0.3], [3.5, 3.2, -1.6, 0.8],
+  ];
+  controls.placeAt(path[0][0], path[0][1], path[0][2], path[0][3]);
+  for (let w = 1; w < path.length; w += 1) {
+    const [ax, az, ayaw, ap] = path[w - 1];
+    const [bx, bz, byaw, bp] = path[w];
+    for (let i = 1; i <= 36; i += 1) {
+      const t = i / 36;
+      controls.position.set(ax + (bx - ax) * t, controls.position.y, az + (bz - az) * t);
+      controls.yaw = ayaw + (byaw - ayaw) * t;
+      controls.pitch = ap + (bp - ap) * t;
+      step(1 / 30);
+    }
+  }
+  // Light the stars and the walls, then sweep from the doorway back to the cot, so the paint
+  // is freshest by the cot and dies away toward the door.
+  const sweep = [[-1.7, 0.85], [-2.2, 0.8], [-2.6, 0.35], [-2.35, 0.05], [-2.05, -0.05], [-1.75, -0.12], [-1.6, -0.2]];
+  for (const [yaw, pitch] of sweep) {
+    controls.yaw = yaw;
+    controls.pitch = pitch;
+    for (let i = 0; i < 16; i += 1) step(1 / 30);
+  }
+  for (let i = 0; i < 30; i += 1) step(1 / 30);
+  // Then a turn of the head toward the door: the torch, still swinging, has not caught up.
+  controls.yaw = -2.09;
+  controls.pitch = -0.16;
+  // It leans out past the doorway's east jamb, its hand on the frame, a step behind the wall.
+  const jamb = { x: 5.55, z: 6.0 };
+  const to = { x: jamb.x - controls.position.x, z: jamb.z - controls.position.z };
+  const len = Math.hypot(to.x, to.z);
+  const away = { x: to.x / len, z: to.z / len };
+  const right = { x: -away.z, z: away.x };
+  unlit.appearAt(jamb.x + away.x * 0.4 + right.x * 0.26, jamb.z + away.z * 0.4 + right.z * 0.26, 'ground');
+  unlit.pose = 1;
+  unlit.poseLocked = true;
+  unlit.active = true;
+  unlit.relocateTimer = 99;
+  listener.noise = 0;
+  // It has been standing there a moment: your heart already knows.
+  game.pulse = 132;
+  step(1 / 60);
+}
+
+export const PLAYED_SHOTS = { cover: coverShot, plan: planShot, attic: atticShot, caught: caughtShot, paint: paintShot, still: stillShot, moth: mothShot, stillcaught: stillCaughtShot };

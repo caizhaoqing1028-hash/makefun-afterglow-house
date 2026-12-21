@@ -15,7 +15,7 @@ const CSS = `
 .hud .where { position: absolute; left: 24px; bottom: 18px; font-size: 18px; letter-spacing: 3px; color: #a8cbbb; }
 .hud .goal { position: absolute; right: 26px; top: 88px; max-width: 440px; text-align: right; font-size: 19px; color: #cfeee0; letter-spacing: 1px; }
 .hud .goal b { display: block; font-size: 14px; letter-spacing: 4px; color: #8cffc0; margin-bottom: 4px; }
-.hud .learned { position: absolute; left: 50%; top: 58%; transform: translateX(-50%); text-align: center; font-size: 30px; letter-spacing: 3px; color: #b8ffd8; opacity: 0; transition: opacity 0.8s; white-space: nowrap; }
+.hud .learned { position: absolute; left: 50%; top: 70%; transform: translateX(-50%); text-align: center; font-size: 30px; letter-spacing: 3px; color: #b8ffd8; opacity: 0; transition: opacity 0.8s; white-space: nowrap; }
 .hud .learned small { display: block; font-size: 15px; letter-spacing: 6px; color: #8cffc0; margin-bottom: 6px; }
 .hud .prompt { position: absolute; left: 50%; bottom: 18%; transform: translateX(-50%); font-size: 20px; letter-spacing: 2px; color: #e2fff1; opacity: 0; transition: opacity 0.3s; }
 .hud .rule { position: absolute; left: 0; right: 0; top: 0; padding: 14px 0 12px; text-align: center; font-size: 24px; letter-spacing: 6px; color: #b8ffd8; background: linear-gradient(rgba(0,0,0,0.75), rgba(0,0,0,0)); white-space: nowrap; }

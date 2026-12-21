@@ -18,6 +18,7 @@ import { TheMoth } from './threats/the-moth-drinks-the-brightest-light.js';
 import { TheStillOne } from './threats/the-still-one-moves-when-you-move.js';
 import { LOUDNESS, TheListener } from './threats/the-listener-hunts-by-sound.js';
 import { ResourceReadout } from './screens/resource-readout.js';
+import { labelWhatYouCanSee } from './screens/labels-on-what-you-can-see.js';
 import { EndScreens } from './screens/death-or-escape-screen.js';
 import { TitleScreen } from './screens/title-screen.js';
 import { HouseSound } from './sound/spatial-sound.js';
@@ -40,7 +41,7 @@ import { PASSAGE_MODELS, dressPassages, porchLight } from './rooms/passages.js';
 import { UNDER_MODELS, dressUnderTheHouse, underTheHouse } from './rooms/under-the-house.js';
 import { UPSTAIRS_MODELS, dressUpstairs, upstairsOnNight } from './rooms/upstairs.js';
 import { GARDEN_MODELS, dressGarden, gardenStirs } from './rooms/garden.js';
-import { PLAYED_SHOTS, aFirstHalfMinute } from './shots/played-screenshots.js';
+import { PLAYED_SHOTS } from './shots/played-screenshots.js';
 
 const params = new URLSearchParams(location.search);
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -444,43 +445,7 @@ function step(dt) {
   }
   game.pulse += ((70 + 40 * Math.min(1, director.pressure) + 55 * near) - game.pulse) * Math.min(1, dt * 1.5);
   // Labels on what you can see of the things in the dark, and the plan in the corner.
-  const seen = [];
-  for (const [t, name, rule, head] of [
-    [unlit, 'THE UNLIT · HALF SEEN', `it stands only where your light has faded${habits.learned.has('unlitSide') ? '<br>and comes from the side you leave dark' : ''}`, 1.9],
-    [moth, 'THE MOTH', 'it drinks the brightest light', 1.5],
-    [listener, 'THE LISTENER', 'blind · it hears every step', 1.0],
-    [stillOne, 'A SHEET?', 'one of them moves when you do', 1.7],
-  ]) {
-    if (!t.active || t.level !== player.level) continue;
-    const d = Math.hypot(t.x - player.x, t.z - player.z);
-    // Seen if any of it is in sight: its middle or either edge of its shape.
-    const ex = (-(t.z - player.z) / (d || 1)) * 0.35;
-    const ez = ((t.x - player.x) / (d || 1)) * 0.35;
-    if (d > 12 || ![0, 1, -1].some((k) => playerCanSee(glow, player, t.x + ex * k, t.z + ez * k, 0.55))) continue;
-    const v = new THREE.Vector3(t.x, LEVELS[t.level].floor + head, t.z).project(camera);
-    if (v.z > 1 || Math.abs(v.x) > 0.95 || Math.abs(v.y) > 0.9) continue;
-    seen.push({ name, rule, distance: d, sx: ((v.x + 1) / 2) * window.innerWidth + 26, sy: ((1 - v.y) / 2) * window.innerHeight - 10 });
-  }
-  // The rule itself, labelled where you can see it: the brightest floor your beam has charged in
-  // view, and how long until it is spent and the Unlit may stand there.
-  const ahead = camera.getWorldDirection(new THREE.Vector3());
-  const flat = Math.hypot(ahead.x, ahead.z) || 1;
-  let lit = null;
-  for (let d = 1.75; d <= 6; d += 0.5) {
-    for (let s = -1.5; s <= 1.5; s += 0.5) {
-      const x = player.x + (ahead.x * d - ahead.z * s) / flat;
-      const z = player.z + (ahead.z * d + ahead.x * s) / flat;
-      const c = glow.floorCharge(x, z, player.level);
-      if (c < 0.35 || (lit && c < lit.c - 0.05)) continue;
-      const v = new THREE.Vector3(x, LEVELS[player.level].floor, z).project(camera);
-      if (v.z > 1 || Math.abs(v.x) > 0.6 || v.y < -0.8 || v.y > 0.4) continue;
-      if (!lit || c > lit.c + 0.05 || Math.abs(v.x + 0.3) < Math.abs(lit.v.x + 0.3)) lit = { c, d, v };
-    }
-  }
-  if (lit) {
-    const left = Math.max(1, Math.round(9 * Math.log(lit.c / 0.12)));
-    seen.push({ name: 'STILL GLOWING', rule: `it cannot stand here · spent in ${left} s`, distance: lit.d, lit: true, sx: ((lit.v.x + 1) / 2) * window.innerWidth + 14, sy: ((1 - lit.v.y) / 2) * window.innerHeight - 22 });
-  }
+  const seen = labelWhatYouCanSee({ camera, glow, player, levels: LEVELS, things: { unlit, moth, listener, stillOne }, sideLearned: habits.learned.has('unlitSide') });
   hud.tagThings(seen);
   housePlan.drawMini(hud.mini, { glow, player, goals: planGoals(), time: clock });
   hud.update(dt, { learned: habits.list(), pulse: game.pulse, noise: listener.noise, battery, torch, paint, glowAround, night: plan.night, nightName: plan.def.name, roomName: room?.name ?? '', goal: plan.goalText(), prompt: reach?.words });
@@ -567,67 +532,13 @@ async function boot() {
 }
 
 /**
- * Screenshot scenes: each plays the real rules forward from a set start (the player walks and
- * sweeps the torch, the paint charges and starts to fade, the Unlit takes its place by those
- * rules), so the frame is a frame the game really reaches.
+ * Screenshot scenes (shots/played-screenshots.js): each plays the real rules forward from a set
+ * start, so the frame is a frame the game really reaches.
  */
 function stageShot(name) {
   title.show(false);
   hud.show(true);
-  if (PLAYED_SHOTS[name]) {
-    PLAYED_SHOTS[name]({ controls, torch, step, game, unlit, moth, stillOne, listener, housePlan, startNight, lunge, camera, daub: daubAhead, now: () => clock });
-    return;
-  }
-  startNight(0);
-  game.mode = 'shot';
-  if (name === 'cover') {
-    aFirstHalfMinute({ controls, torch, step, game, unlit });
-    // Walk in from the parlour sweeping the torch, light up Ivy's room, then hold the beam on
-    // the cot while the parlour's paint dies behind you. The Unlit takes the faded doorway.
-    const walk = [
-      [3.6, 10.6, -0.3, 0.1], [4.2, 9.2, 0.25, 0.0], [5.0, 8.2, -1.2, 0.2], [5.2, 7.8, -1.75, 0.35],
-      [5.1, 7.2, -1.3, 0.1], [5.0, 6.6, -0.4, 0.05], [5.0, 5.4, 0.2, 0.3], [4.0, 3.9, 0.6, 0.3], [3.5, 3.2, -1.6, 0.8],
-    ];
-    controls.placeAt(walk[0][0], walk[0][1], walk[0][2], walk[0][3]);
-    for (let w = 1; w < walk.length; w += 1) {
-      const [ax, az, ayaw, ap] = walk[w - 1];
-      const [bx, bz, byaw, bp] = walk[w];
-      for (let i = 1; i <= 36; i += 1) {
-        const t = i / 36;
-        controls.position.set(ax + (bx - ax) * t, controls.position.y, az + (bz - az) * t);
-        controls.yaw = ayaw + (byaw - ayaw) * t;
-        controls.pitch = ap + (bp - ap) * t;
-        step(1 / 30);
-      }
-    }
-    // Light the stars and the walls, then sweep from the doorway back to the cot, so the paint
-    // is freshest by the cot and dies away toward the door.
-    const sweep = [[-1.7, 0.85], [-2.2, 0.8], [-2.6, 0.35], [-2.35, 0.05], [-2.05, -0.05], [-1.75, -0.12], [-1.6, -0.2]];
-    for (const [yaw, pitch] of sweep) {
-      controls.yaw = yaw;
-      controls.pitch = pitch;
-      for (let i = 0; i < 16; i += 1) step(1 / 30);
-    }
-    for (let i = 0; i < 30; i += 1) step(1 / 30);
-    // Then a turn of the head toward the door: the torch, still swinging, has not caught up.
-    controls.yaw = -2.09;
-    controls.pitch = -0.16;
-    // It leans out past the doorway's east jamb, its hand on the frame, a step behind the wall.
-    const jamb = { x: 5.55, z: 6.0 };
-    const to = { x: jamb.x - controls.position.x, z: jamb.z - controls.position.z };
-    const len = Math.hypot(to.x, to.z);
-    const away = { x: to.x / len, z: to.z / len };
-    const right = { x: -away.z, z: away.x };
-    unlit.appearAt(jamb.x + away.x * 0.4 + right.x * 0.26, jamb.z + away.z * 0.4 + right.z * 0.26, 'ground');
-    unlit.pose = 1;
-    unlit.poseLocked = true;
-    unlit.active = true;
-    unlit.relocateTimer = 99;
-    listener.noise = 0;
-    // It has been standing there a moment: your heart already knows.
-    game.pulse = 132;
-    step(1 / 60);
-  }
+  PLAYED_SHOTS[name]?.({ controls, torch, step, game, unlit, moth, stillOne, listener, housePlan, startNight, lunge, camera, daub: daubAhead, now: () => clock });
 }
 
 boot();
