@@ -31,6 +31,8 @@ export function dressNursery(group, colliders) {
   };
   // The cot against the east wall, its long side to the room; the shelf in the corner beside it.
   add(placePiece('cot', 6.3, y, 3.0, Math.PI / 2));
+  // Ivy's wardrobe on the north wall: somewhere to hide.
+  add(placePiece('wardrobe', 5.3, y, room.z0 + 0.08 + 0.29, 0));
   add(placePiece('braided_rug', 4.4, y, 3.3, 0.2), false);
   add(placePiece('bookshelf', 6.66, y, 0.85, -Math.PI / 2));
   add(placePiece('music_box', 6.7, y + 1.25, 0.85, 0.5), false);

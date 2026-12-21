@@ -7,7 +7,7 @@ import { LuminousPaint, TorchBattery } from './rules/scarce-light-forces-choices
 import { syncTorchUniforms, torchUniforms } from './rules/one-thing-half-seen-in-the-dark.js';
 import { HabitLearner } from './rules/a-threat-that-changes-as-it-is-learned.js';
 import { HousePlan } from './rules/sightlines-plan-a-route.js';
-import { NIGHTS, NightPlan } from './rules/a-reason-to-move-and-a-reason-to-stop.js';
+import { HidingPlaces, NIGHTS, NightPlan, SAFE_HIDING } from './rules/a-reason-to-move-and-a-reason-to-stop.js';
 import { playerCanSee } from './rules/corners-hide-what-is-around-them.js';
 import { QuietThenNot, TheLunge } from './rules/a-frame-quiet-and-then-not.js';
 import { TrustedControls } from './rules/controls-you-trust-in-the-dark.js';
@@ -82,6 +82,14 @@ const LUNGE_FACES = {
   listener: { texture: new THREE.TextureLoader().load('./assets/figures/listener-face.png', (t) => (t.colorSpace = THREE.SRGBColorSpace)), aspect: 1.5 },
 };
 const plan = new NightPlan();
+// Wardrobes to hide in: the point in front of the doors, and the way the doors face.
+const hiding = new HidingPlaces([
+  { x: 5.3, z: 1.25, level: 'ground', yaw: Math.PI, words: "Ivy's wardrobe" },
+  { x: 12.5, z: 1.25 + 10, level: 'ground', yaw: Math.PI, words: 'the china cupboard' },
+]);
+const slit = document.createElement('div');
+slit.style.cssText = 'position:fixed;inset:0;display:none;pointer-events:none;z-index:4;background:linear-gradient(90deg,#000 0%,#000 47.5%,rgba(0,0,0,0) 49%,rgba(0,0,0,0) 51%,#000 52.5%,#000 100%)';
+document.body.appendChild(slit);
 const beamUniforms = torchUniforms();
 const unlit = new TheUnlit({ glow, torch, sound, habits, torchUniforms: beamUniforms });
 scene.add(unlit.figure.mesh);
@@ -164,6 +172,8 @@ function startNight(n) {
   torch.on = true;
   battery.spares = def.spares;
   paint.reset(def.tins ?? 1);
+  hiding.leave();
+  slit.style.display = 'none';
   game.nightClock = 0;
   game.batteryUsed = 0;
   game.entered = new Set();
@@ -263,6 +273,9 @@ function reachable() {
     if (levelOfRoom(s.room) !== player.level) continue;
     if (Math.hypot(s.x - player.x, s.z - player.z) < 1.1) return { kind: 'stair', stair: s, words: `E · ${s.label.toUpperCase()}` };
   }
+  if (hiding.inside) return { kind: 'unhide', words: `E · STEP OUT · HIDDEN ${Math.floor(hiding.time)}s${hiding.time > SAFE_HIDING - 4 ? ' · THE DARK OUTSIDE IS DEEP' : ''}` };
+  const spot = hiding.nearest(player);
+  if (spot) return { kind: 'hide', spot, words: `E · HIDE IN ${spot.words.toUpperCase()}` };
   const mb = game.rooms.nursery?.musicBox;
   if (mb && player.level === 'ground' && Math.hypot(mb.x - player.x, mb.z - player.z) < 1.5) return { kind: 'music', words: 'E · WIND THE MUSIC BOX' };
   return null;
@@ -358,6 +371,20 @@ function step(dt) {
       listener.hear(s.tx, s.tz, toLevel, LOUDNESS.ladder);
       controls.placeAt(s.tx, s.tz, s.yaw, 0, LEVELS[toLevel].floor);
       sound.creak(null, 0.5);
+    } else if (reach.kind === 'hide') {
+      // Into the wardrobe: the torch goes out, the doors close to a crack, you hold still.
+      hiding.enter(reach.spot);
+      torch.on = false;
+      controls.enabled = false;
+      controls.placeAt(reach.spot.x + Math.sin(reach.spot.yaw) * 0.9, reach.spot.z + Math.cos(reach.spot.yaw) * 0.9, reach.spot.yaw, -0.05, LEVELS[reach.spot.level].floor);
+      slit.style.display = 'block';
+      sound.creak(null, 0.3);
+    } else if (reach.kind === 'unhide') {
+      const spot = hiding.leave();
+      controls.placeAt(spot.x, spot.z, spot.yaw, 0, LEVELS[spot.level].floor);
+      controls.enabled = true;
+      slit.style.display = 'none';
+      sound.creak(null, 0.3);
     } else if (reach.kind === 'music') {
       const mb = game.rooms.nursery;
       glow.glowPatch(mb.starCeiling.x, mb.starCeiling.y, mb.starCeiling.z, mb.starCeiling.radius, 1);
@@ -371,12 +398,13 @@ function step(dt) {
   keys.usePressed = false;
 
   if (game.mode === 'play') {
+    hiding.update(dt);
     const result = unlit.update(dt, player, beam, director);
-    if (result === 'caught') caught(room?.name ?? 'the dark');
+    if (result === 'caught' && !hiding.safe) caught(room?.name ?? 'the dark');
     moth.update(dt, player);
     const moved = controls.moving * dt;
     if (game.mode === 'play' && stillOne.update(dt, player, moved, controls.pace === 'hurry') === 'caught') caught(room?.name ?? 'the dark', 'still');
-    if (game.mode === 'play' && listener.update(dt, player) === 'caught') caught(room?.name ?? 'the dark', 'listener');
+    if (game.mode === 'play' && listener.update(dt, player) === 'caught' && !hiding.safe) caught(room?.name ?? 'the dark', 'listener');
   }
   const r = game.rooms;
   const danger = unlit.active && unlit.level === 'ground' && game.mode === 'play' ? unlit : null;
@@ -539,4 +567,4 @@ function stageShot(name) {
 }
 
 boot();
-window.__game = { listener, paint, daubAhead, caught, lunge, moth, stillOne, housePlan, controls, torch, battery, scene, camera, renderer, glow, unlit, director, habits, plan, pickups, game, step, setLevel, stageShot, startNight };
+window.__game = { hiding, listener, paint, daubAhead, caught, lunge, moth, stillOne, housePlan, controls, torch, battery, scene, camera, renderer, glow, unlit, director, habits, plan, pickups, game, step, setLevel, stageShot, startNight };

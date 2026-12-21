@@ -111,3 +111,45 @@ export class NightPlan {
     return g && g.kind === 'hold' ? Math.min(1, this.holding / g.seconds) : 0;
   }
 }
+
+/** Seconds you are safe in a hiding place before the dark around it is deep enough for it. */
+export const SAFE_HIDING = 14;
+
+/**
+ * Hiding places (wardrobes): step in and the torch goes out and you hold your breath; nothing
+ * finds you for a while. But the paint around the wardrobe fades while you wait, and once it
+ * has gone dark the Unlit can open the door. `spots` are {x, z, level, yaw, words}: the point in
+ * front of the doors and the way they face.
+ */
+export class HidingPlaces {
+  constructor(spots) {
+    this.spots = spots;
+    this.inside = null;
+    this.time = 0;
+  }
+
+  nearest(player) {
+    if (this.inside) return null;
+    return this.spots.find((s) => s.level === player.level && Math.hypot(s.x - player.x, s.z - player.z) < 1.1) ?? null;
+  }
+
+  enter(spot) {
+    this.inside = spot;
+    this.time = 0;
+  }
+
+  leave() {
+    const spot = this.inside;
+    this.inside = null;
+    return spot;
+  }
+
+  update(dt) {
+    if (this.inside) this.time += dt;
+  }
+
+  /** True while nothing can reach you in here. */
+  get safe() {
+    return Boolean(this.inside) && this.time < SAFE_HIDING;
+  }
+}
