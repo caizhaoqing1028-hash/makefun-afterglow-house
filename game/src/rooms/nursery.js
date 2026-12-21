@@ -38,7 +38,7 @@ export function dressNursery(group, colliders) {
   add(placePiece('music_box', 6.7, y + 1.25, 0.85, 0.5), false);
   add(placePiece('teddy_bear', 6.2, y + 0.44, 3.2, -1.9), false);
   // The rocking horse, knocked over on its side in the middle of the floor.
-  add(placePiece('rocking_horse', 4.55, y, 4.35, 2.1, { tip: Math.PI / 2 }));
+  add(placePiece('rocking_horse', 4.9, y, 4.8, 2.5, { tip: Math.PI / 2 }));
   add(placePiece('letter_blocks', 4.7, y, 4.0, 0.5), false);
   add(placePiece('star_ball', 5.3, y, 4.95, 0), false);
   // The door, swung right back against the wall beside its frame.
