@@ -168,10 +168,10 @@ float vnoise(vec3 x) {
     this.material.customProgramCacheKey = () => `half-seen-${kind}`;
     this.mesh = new THREE.Mesh(this.geometry, this.material);
     this.mesh.renderOrder = 5;
-    // The Unlit drinks the light round it: a shroud of dark behind the card, so it stands in the
-    // room rather than on it.
+    // A faint haze of spent light behind the Unlit, so its dark body stands out against it the way
+    // a figure does in a doorway: you see the shape, never the face.
     if (kind === 'unlit') {
-      const shroud = new THREE.Mesh(this.geometry.clone().scale(1.9, 1.15, 1), new THREE.MeshBasicMaterial({ map: shroudTexture(), color: 0x000000, transparent: true, depthWrite: false, fog: false }));
+      const shroud = new THREE.Mesh(this.geometry.clone().scale(1.9, 1.15, 1), new THREE.MeshBasicMaterial({ map: shroudTexture(), color: 0x7f9a8c, transparent: true, opacity: 0.32, depthWrite: false, fog: false }));
       shroud.position.z = -0.06;
       shroud.renderOrder = 4;
       shroud.frustumCulled = false;
