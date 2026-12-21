@@ -24,7 +24,8 @@ The thing that lives in the house can only stand where the glow has gone out.
   and the house plan (M) that shows the way to your next errand door by door.
 - What you can see is labelled as you play: each thing in sight with its rule, and the floor
   that still glows with how many seconds until it is spent and the Unlit may stand there.
-- Caught, you see the night on the plan: your route, what still glowed, and where it reached you.
+- Caught, you see the night on the plan (your route, what still glowed, where it reached you)
+  and what would have saved you next time.
 
 ## Play
 
@@ -35,7 +36,7 @@ node serve.ts
 Then open http://localhost:8080 in desktop Chrome and click to go in.
 
 WASD walk · mouse look (or drag, or ← →) · F torch · hold right mouse to narrow the beam · Shift hurry ·
-Ctrl creep · E take, hold to use, hide · Q daub paint · R change battery · M the house plan
+Ctrl creep · E take, hold to use, hide · Q daub paint · R change battery · M the house plan · H hide the readout
 
 ## How it is made
 
