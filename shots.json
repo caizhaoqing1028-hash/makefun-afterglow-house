@@ -8,11 +8,11 @@
     "query": "?shot=moth"
   },
   {
-    "name": "3-paint.jpg",
-    "query": "?shot=paint"
+    "name": "3-attic.jpg",
+    "query": "?shot=still"
   },
   {
     "name": "4-caught.jpg",
-    "query": "?shot=stillcaught"
+    "query": "?shot=caught"
   }
 ]

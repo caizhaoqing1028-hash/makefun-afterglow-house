@@ -1,6 +1,6 @@
 // Screenshots that are played, not posed: each drives the real controls (keys held down, the
 // view turned toward the next waypoint), the real torch and the real rules for a stretch of a
-// night, then stops on the frame. Open the game with ?shot=cover, moth, paint or stillcaught (the four in screenshots/).
+// night, then stops on the frame. Open the game with ?shot=cover, moth, still or caught (the four in screenshots/).
 
 const FPS = 30;
 
