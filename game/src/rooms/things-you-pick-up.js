@@ -1,5 +1,5 @@
-// The things you pick up each night: the night's goal items where its plan puts them, and the
-// few spare batteries. Each sits where you can reach it, turns slowly in your light so it
+// The things you pick up each night: the night's goal items where its plan puts them, the
+// few spare batteries and Father's tins of luminous paint. Each sits where you can reach it, turns slowly in your light so it
 // catches the eye, and is gone once taken.
 import { LEVELS } from '../house/house-plan.js';
 import { placePiece } from './furniture-catalogue.js';
@@ -24,6 +24,12 @@ export class PickUps {
       const mesh = placePiece(g.model, g.x, g.y ?? floor, g.z, 0.6);
       this.scene.add(mesh);
       this.items.push({ kind: 'goal', id: g.id, mesh, x: g.x, z: g.z, level: roomLevel(g.room), label: g.label });
+    }
+    for (const [x, z, room] of def.paint ?? []) {
+      const level = roomLevel(room);
+      const mesh = placePiece('paint_tin', x, LEVELS[level].floor, z, 0);
+      this.scene.add(mesh);
+      this.items.push({ kind: 'paint', id: `paint-${x}-${z}`, mesh, x, z, level, label: "a tin of Father's paint" });
     }
     for (const [x, z, room] of def.batteries) {
       const level = roomLevel(room);

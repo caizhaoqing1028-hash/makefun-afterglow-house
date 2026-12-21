@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { TorchBeam } from './rules/light-falls-off.js';
 import { Afterglow, CELL } from './rules/afterglow-fades-behind-you.js';
-import { TorchBattery } from './rules/scarce-light-forces-choices.js';
+import { LuminousPaint, TorchBattery } from './rules/scarce-light-forces-choices.js';
 import { syncTorchUniforms, torchUniforms } from './rules/one-thing-half-seen-in-the-dark.js';
 import { HabitLearner } from './rules/a-threat-that-changes-as-it-is-learned.js';
 import { HousePlan } from './rules/sightlines-plan-a-route.js';
@@ -70,6 +70,7 @@ const paintHouse = () => house.group.traverse((o) => {
 const sound = new HouseSound();
 const torch = new TorchBeam(camera, scene);
 const battery = new TorchBattery(torch);
+const paint = new LuminousPaint(scene);
 const habits = new HabitLearner();
 const director = new QuietThenNot(sound);
 const lunge = new TheLunge(scene);
@@ -129,6 +130,7 @@ document.addEventListener('keydown', (e) => {
     keys.use = true;
   }
   if (e.code === 'KeyM') housePlan.toggle();
+  if (e.code === 'KeyQ') daubAhead();
 });
 document.addEventListener('keyup', (e) => {
   if (e.code === 'KeyE') keys.use = false;
@@ -151,6 +153,7 @@ function startNight(n) {
   torch.charge = 1;
   torch.on = true;
   battery.spares = def.spares;
+  paint.reset(def.tins ?? 1);
   game.nightClock = 0;
   game.batteryUsed = 0;
   game.entered = new Set();
@@ -261,6 +264,18 @@ function levelOfRoom(id) {
   return id === 'attic' ? 'attic' : id === 'cellar' ? 'cellar' : 'ground';
 }
 
+/** Spends a tin of Father's paint on the floor a step ahead (at your feet if a wall is in the way). */
+function daubAhead() {
+  const lv = player.level;
+  let x = player.x + player.look.x * 1.1;
+  let z = player.z + player.look.z * 1.1;
+  if (!glow.clearLine(lv, player.x, player.z, x, z)) {
+    x = player.x;
+    z = player.z;
+  }
+  if (paint.daub(x, LEVELS[lv].floor, z, lv)) sound.pickup();
+}
+
 /** Moves tonight's plan on, and lets the house answer a finished errand. */
 function advance(dt, how) {
   const before = plan.goal;
@@ -304,6 +319,8 @@ function step(dt) {
   syncTorchUniforms(beamUniforms, torch, beamPos, beamDir);
   glow.chargeFromBeam(torch, beamPos, beamDir, player.level, dt);
   glow.fade(dt);
+  paint.update(dt, (x, y, z, r, level) => glow.glowPatch(x, y, z, r, level));
+  moth.lures = paint.fresh();
   director.update(dt, plan.night / 2);
   const room = roomAt(player.x, player.z, player.level);
   if (room) game.entered.add(room.id);
@@ -316,6 +333,7 @@ function step(dt) {
       pickups.take(reach.item);
       sound.pickup();
       if (reach.item.kind === 'battery') battery.spares += 1;
+      else if (reach.item.kind === 'paint') paint.tins += 1;
       else if (advance(dt, { near: true, still: true, use: true }) === 'night') nightDone();
     } else if (reach.kind === 'stair') {
       const s = reach.stair;
@@ -356,7 +374,7 @@ function step(dt) {
   unlit.render(camera, Math.min(1, nearGlow * 2));
   pickups.spin(clock);
   const glowAround = glow.floorCharge(player.x, player.z, player.level, 1.75);
-  hud.update(dt, { battery, torch, glowAround, night: plan.night, nightName: plan.def.name, roomName: room?.name ?? '', goal: plan.goalText(), prompt: reach?.words });
+  hud.update(dt, { battery, torch, paint, glowAround, night: plan.night, nightName: plan.def.name, roomName: room?.name ?? '', goal: plan.goalText(), prompt: reach?.words });
   sound.update(dt, Math.min(1, director.pressure), director.hush, camera.position, controls.yaw);
 }
 
@@ -374,7 +392,7 @@ function frame(now) {
 async function boot() {
   await loadCatalogue([...new Set([
     'cot', 'rocking_horse', 'bookshelf', 'music_box', 'letter_blocks', 'star_ball', 'braided_rug', 'teddy_bear', 'panelled_door',
-    'notebook', 'battery', 'film_canister', 'door_key', 'fuse',
+    'notebook', 'battery', 'film_canister', 'door_key', 'fuse', 'paint_tin',
     ...SHOP_MODELS, ...PARLOUR_MODELS, ...DINING_MODELS, ...DARKROOM_MODELS, ...CONSERVATORY_MODELS, ...ATTIC_MODELS, ...CELLAR_MODELS, ...PASSAGE_MODELS,
   ])]);
   const groupOf = (id) => house.roomGroups.get(id);
@@ -496,4 +514,4 @@ function stageShot(name) {
 }
 
 boot();
-window.__game = { caught, lunge, moth, stillOne, housePlan, controls, torch, battery, scene, camera, renderer, glow, unlit, director, habits, plan, pickups, game, step, setLevel, stageShot, startNight };
+window.__game = { paint, daubAhead, caught, lunge, moth, stillOne, housePlan, controls, torch, battery, scene, camera, renderer, glow, unlit, director, habits, plan, pickups, game, step, setLevel, stageShot, startNight };

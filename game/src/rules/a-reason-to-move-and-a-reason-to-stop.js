@@ -10,6 +10,8 @@ export const NIGHTS = [
     things: ['unlit'],
     start: { x: 9, z: 16.6, yaw: 0, level: 'ground' },
     spares: 2,
+    tins: 1,
+    paint: [[5.8, 16.9, 'shop'], [12.4, 12.0, 'dining']],
     batteries: [[3.1, 13.4, 'shop'], [1.2, 7.0, 'parlour'], [6.3, 4.8, 'nursery']],
     goals: [
       { id: 'notebook-shop', kind: 'take', model: 'notebook', room: 'shop', x: 0.55, y: 0.957, z: 15.35, label: "Father's notebook", words: 'Notebook I · The Shop' },
@@ -23,6 +25,8 @@ export const NIGHTS = [
     things: ['unlit', 'moth'],
     start: { x: 9, z: 16.6, yaw: 0, level: 'ground' },
     spares: 2,
+    tins: 1,
+    paint: [[2.4, 2.9, 'attic'], [10.5, 4.6, 'darkroom']],
     batteries: [[8.6, 4.4, 'attic'], [8.2, 1.2, 'darkroom'], [16.8, 12.0, 'dining']],
     goals: [
       { id: 'film', kind: 'take', model: 'film_canister', room: 'attic', x: 1.3, y: 3.615, z: 3.4, label: 'the roll of film', words: 'The film in the attic' },
@@ -35,6 +39,8 @@ export const NIGHTS = [
     things: ['unlit', 'moth', 'still'],
     start: { x: 9, z: 16.6, yaw: 0, level: 'ground' },
     spares: 1,
+    tins: 1,
+    paint: [[3.2, 10.0, 'cellar'], [6.0, 4.4, 'nursery']],
     batteries: [[6.9, 16.4, 'cellar'], [16.4, 2.6, 'conservatory']],
     goals: [
       { id: 'key', kind: 'take', model: 'door_key', room: 'cellar', x: 6.9, y: -2.115, z: 9.32, label: 'the front-door key', words: 'The key in the cellar' },

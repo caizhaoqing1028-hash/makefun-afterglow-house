@@ -56,7 +56,11 @@ export class TheMoth {
     const sameLevel = player.level === this.level;
     const dist = sameLevel ? Math.hypot(player.x - this.x, player.z - this.z) : Infinity;
     let target = null;
-    if (this.torch.on && this.torch.candela() > 0 && sameLevel && dist < 14) {
+    // Fresh paint is the brightest thing in the house: a daub nearby pulls it off your torch.
+    const lure = (this.lures ?? []).filter((d) => d.level === this.level).map((d) => ({ d, k: Math.hypot(d.x - this.x, d.z - this.z) })).sort((a, b) => a.k - b.k)[0];
+    if (lure && lure.k < 12) {
+      target = { x: lure.d.x, z: lure.d.z };
+    } else if (this.torch.on && this.torch.candela() > 0 && sameLevel && dist < 14) {
       target = { x: player.x, z: player.z };
       this.lostYou = 0;
     } else {

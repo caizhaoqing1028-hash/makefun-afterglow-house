@@ -65,7 +65,22 @@ def fuse():
     return s3d.group("fuse", tube, eg)
 
 
-PIECES = {"notebook": notebook, "battery": battery, "film_canister": film_canister, "door_key": door_key, "fuse": fuse}
+def paint_tin():
+    """A tin of Father's luminous paint: dented, its lid jammed back on, green run down one side."""
+    can = s3d.revolve("tin", [(0, 0), (55, 0), (57, 6), (57, 104), (60, 110), (60, 116), (0, 116)])
+    s3d.dent(can, [(40, -38, 60)], 18, 4)
+    handle = s3d.at(s3d.torus("tin_handle", 118, 5), z=112, rx=90)
+    s3d.scale(handle, (1.0, 1.0, 0.55))
+    metal = s3d.group("tin_metal", can, handle)
+    finish(metal, "painted_metal", worn_paint(base="#4c4d47", under="#151513", tile=120, seed=91))
+    runs = [s3d.at(s3d.wire("paint_run", [(57, 0, 112), (59, 0, 80 - i * 18), (58, 0, 40 - i * 10)], 9), rz=a) for i, a in enumerate((20, 75, 140))]
+    lid = s3d.at(s3d.cylinder("paint_lid", 112, 6), z=116)
+    glowing = s3d.group("tin_paint", lid, *runs)
+    s3d.material(glowing, "plastic", color="#5cff9a", emission=1.5)
+    return s3d.group("paint_tin", metal, glowing)
+
+
+PIECES = {"paint_tin": paint_tin, "notebook": notebook, "battery": battery, "film_canister": film_canister, "door_key": door_key, "fuse": fuse}
 
 
 if __name__ == "__main__":

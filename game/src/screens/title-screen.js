@@ -26,7 +26,7 @@ export class TitleScreen {
         Shine the torch and the paint drinks the light, then gives it back as a green glow that slowly dies.
         Something tall lives in the house. It cannot step where the paint still glows.</div>
       <div class="keys"><b>WASD</b> walk <b>MOUSE</b> look (or drag, or <b>← →</b>) <b>F</b> torch <b>RIGHT MOUSE</b> narrow the beam <b>SHIFT</b> hurry <b>CTRL</b> creep<br>
-        <b>E</b> take · hold to use <b>R</b> change battery <b>M</b> the house plan</div>
+        <b>E</b> take · hold to use <b>R</b> change battery <b>Q</b> daub paint <b>M</b> the house plan</div>
       <div class="go">CLICK TO GO IN</div>
       <div class="scale">8 ROOMS × 3 NIGHTS × 3 THINGS IN THE DARK × 4 HABITS IT LEARNS</div>`;
     document.body.appendChild(this.el);
