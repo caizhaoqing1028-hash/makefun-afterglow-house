@@ -6,7 +6,8 @@ const CSS = `
 .title h1 { font-size: 84px; line-height: 1.02; letter-spacing: 12px; font-weight: normal; margin: 0; color: #e9fff4; text-shadow: 0 0 26px rgba(140,255,192,0.45); }
 .title .rule { font-size: 22px; letter-spacing: 5px; color: #8cffc0; margin-top: 18px; max-width: 46vw; line-height: 1.4; }
 .title .story { max-width: 44vw; font-size: 19px; line-height: 1.6; color: #b9d9ca; margin-top: 26px; }
-.title .keys { max-width: 54vw; margin-top: 30px; font-size: 15px; letter-spacing: 3px; color: #8fb9a6; line-height: 2; }
+.title .keys { display: grid; grid-template-columns: repeat(2, minmax(0, 300px)); column-gap: 24px; margin-top: 26px; font-size: 14px; letter-spacing: 2px; color: #8fb9a6; line-height: 2.1; }
+.title .keys span { white-space: nowrap; }
 .title .keys b { color: #e9fff4; font-weight: normal; border: 1px solid #4b7a66; padding: 1px 8px; margin: 0 4px; }
 .title .go { margin-top: 30px; font-size: 18px; letter-spacing: 8px; color: #e9fff4; }
 .title .scale { margin-top: 18px; font-size: 14px; letter-spacing: 4px; color: #6f9c88; }
@@ -25,8 +26,7 @@ export class TitleScreen {
       <div class="story">Father painted every wall of the house with luminous paint, so that Ivy would never be in the dark.
         Shine the torch and the paint drinks the light, then gives it back as a green glow that slowly dies.
         Something tall lives in the house. It cannot step where the paint still glows. Three more things came after it.</div>
-      <div class="keys"><b>WASD</b> walk <b>MOUSE</b> look (or drag, or <b>← →</b>) <b>F</b> torch <b>RIGHT MOUSE</b> narrow the beam <b>SHIFT</b> hurry <b>CTRL</b> creep<br>
-        <b>E</b> take · hold to use <b>R</b> change battery <b>Q</b> daub paint <b>M</b> the house plan</div>
+      <div class="keys"><span><b>WASD</b> walk</span><span><b>MOUSE</b> look · drag · <b>← →</b></span><span><b>F</b> torch on and off</span><span><b>RIGHT MOUSE</b> narrow the beam</span><span><b>SHIFT</b> hurry · <b>CTRL</b> creep</span><span><b>E</b> take · hold · hide</span><span><b>R</b> change battery</span><span><b>Q</b> daub paint</span><span><b>M</b> the house plan</span></div>
       <div class="go">CLICK TO GO IN</div>
       <div class="scale">13 ROOMS × 3 NIGHTS × 4 THINGS IN THE DARK × 4 HABITS IT LEARNS</div>`;
     document.body.appendChild(this.el);
