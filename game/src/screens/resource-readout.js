@@ -26,6 +26,8 @@ const CSS = `
 .hud .tag { position: absolute; padding: 3px 8px 4px 10px; border-left: 2px solid #8cffc0; background: rgba(0,0,0,0.55); font-size: 14px; letter-spacing: 1px; color: #e2fff1; white-space: nowrap; }
 .hud .tag b { color: #8cffc0; font-weight: normal; letter-spacing: 3px; }
 .hud .tag small { display: block; font-size: 12px; color: #a8cbbb; letter-spacing: 1px; }
+.hud .tag.lit { border-left: 2px dashed #8cffc0; background: rgba(0,20,10,0.6); }
+.hud .tag.lit::before { content: ''; position: absolute; left: -9px; bottom: -9px; width: 8px; height: 8px; border-radius: 50%; background: #8cffc0; box-shadow: 0 0 10px #8cffc0; }
 .hud .goal i { display: block; font-style: normal; font-size: 14px; letter-spacing: 4px; color: #8cffc0; margin: 12px 0 4px; }
 .hud .goal em { display: block; font-style: normal; font-size: 15px; color: #b8ffd8; }
 .hud .reticle { position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: rgba(200,255,225,0.5); }
@@ -72,7 +74,7 @@ export class ResourceReadout {
     // A label sits beside its thing, on whichever side has room.
     this.k.tags.innerHTML = seen.map((t) => {
       const side = t.sx > window.innerWidth * 0.62 ? `right:${Math.round(window.innerWidth - t.sx + 52)}px;border-left:none;border-right:2px solid #8cffc0;text-align:right` : `left:${Math.round(t.sx)}px`;
-      return `<div class="tag" style="${side};top:${Math.round(t.sy)}px"><b>${t.name}</b> · ${t.distance.toFixed(1)} m<small>${t.rule}</small></div>`;
+      return `<div class="tag${t.lit ? ' lit' : ''}" style="${side};top:${Math.round(t.sy)}px"><b>${t.name}</b> · ${t.distance.toFixed(1)} m<small>${t.rule}</small></div>`;
     }).join('');
   }
 

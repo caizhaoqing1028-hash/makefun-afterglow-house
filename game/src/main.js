@@ -169,6 +169,7 @@ window.addEventListener('resize', () => {
 /** Starts night `n` (0, 1, 2): the house as that night has it, the player at the front door. */
 function startNight(n) {
   plan.start(n);
+  housePlan.newNight();
   const def = NIGHTS[n];
   glow.reset();
   torch.charge = 1;
@@ -235,7 +236,10 @@ function caught(roomName, by = 'unlit') {
 function showCaught(roomName, by) {
   game.mode = 'dead';
   const how = CAUGHT_BY[by];
-  ends.caught({ night: plan.night, nightName: plan.def.name, headline: how.headline, line: how.line(roomName.replace(/^The /, 'the ')), stats: stats(), learned: habits.list(), figureUrl: how.figure });
+  const thing = { unlit, listener, still: stillOne }[by];
+  const at = { x: player.x, z: player.z };
+  const drawNight = (canvas) => housePlan.drawNight(canvas, { glow, level: player.level, at, thing: thing ? { x: thing.x, z: thing.z } : null });
+  ends.caught({ night: plan.night, nightName: plan.def.name, headline: how.headline, line: how.line(roomName.replace(/^The /, 'the ')), stats: stats(), learned: habits.list(), figureUrl: how.figure, drawNight });
   ends.onDismiss = () => {
     ends.hide();
     startNight(plan.night);
@@ -339,6 +343,7 @@ function step(dt) {
   const facing = controls.facing();
   player.x = p.x;
   player.z = p.z;
+  housePlan.walked(player.x, player.z, player.level);
   player.look = facing;
   player.moving = controls.moving;
   if (controls.moving > 0.2) {
@@ -448,10 +453,33 @@ function step(dt) {
   ]) {
     if (!t.active || t.level !== player.level) continue;
     const d = Math.hypot(t.x - player.x, t.z - player.z);
-    if (d > 12 || !playerCanSee(glow, player, t.x, t.z, 0.55)) continue;
+    // Seen if any of it is in sight: its middle or either edge of its shape.
+    const ex = (-(t.z - player.z) / (d || 1)) * 0.35;
+    const ez = ((t.x - player.x) / (d || 1)) * 0.35;
+    if (d > 12 || ![0, 1, -1].some((k) => playerCanSee(glow, player, t.x + ex * k, t.z + ez * k, 0.55))) continue;
     const v = new THREE.Vector3(t.x, LEVELS[t.level].floor + head, t.z).project(camera);
     if (v.z > 1 || Math.abs(v.x) > 0.95 || Math.abs(v.y) > 0.9) continue;
     seen.push({ name, rule, distance: d, sx: ((v.x + 1) / 2) * window.innerWidth + 26, sy: ((1 - v.y) / 2) * window.innerHeight - 10 });
+  }
+  // The rule itself, labelled where you can see it: the brightest floor your beam has charged in
+  // view, and how long until it is spent and the Unlit may stand there.
+  const ahead = camera.getWorldDirection(new THREE.Vector3());
+  const flat = Math.hypot(ahead.x, ahead.z) || 1;
+  let lit = null;
+  for (let d = 1.75; d <= 6; d += 0.5) {
+    for (let s = -1.5; s <= 1.5; s += 0.5) {
+      const x = player.x + (ahead.x * d - ahead.z * s) / flat;
+      const z = player.z + (ahead.z * d + ahead.x * s) / flat;
+      const c = glow.floorCharge(x, z, player.level);
+      if (c < 0.35 || (lit && c < lit.c - 0.05)) continue;
+      const v = new THREE.Vector3(x, LEVELS[player.level].floor, z).project(camera);
+      if (v.z > 1 || Math.abs(v.x) > 0.6 || v.y < -0.8 || v.y > 0.4) continue;
+      if (!lit || c > lit.c + 0.05 || Math.abs(v.x + 0.3) < Math.abs(lit.v.x + 0.3)) lit = { c, d, v };
+    }
+  }
+  if (lit) {
+    const left = Math.max(1, Math.round(9 * Math.log(lit.c / 0.12)));
+    seen.push({ name: 'STILL GLOWING', rule: `it cannot stand here · spent in ${left} s`, distance: lit.d, lit: true, sx: ((lit.v.x + 1) / 2) * window.innerWidth + 14, sy: ((1 - lit.v.y) / 2) * window.innerHeight - 22 });
   }
   hud.tagThings(seen);
   housePlan.drawMini(hud.mini, { glow, player, goals: planGoals(), time: clock });

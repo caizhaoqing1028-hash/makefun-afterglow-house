@@ -4,7 +4,7 @@
 import { LEVELS, ROOMS, STAIRS, doorPoints } from '../house/house-plan.js';
 export { wayThrough } from './route-between-rooms.js';
 
-export const PLAN_ROOMS = ROOMS.map((r) => ({ name: r.name, level: r.level, x0: r.x0, x1: r.x1, z0: r.z0, z1: r.z1 }));
+export const PLAN_ROOMS = ROOMS.map((r) => ({ name: r.name, level: r.level, x0: r.x0, x1: r.x1, z0: r.z0, z1: r.z1, outdoor: !!r.outdoor }));
 
 export const DOORS_FOR_PLAN = doorPoints().map((d) => {
   const a = ROOMS.find((r) => r.id === d.a);

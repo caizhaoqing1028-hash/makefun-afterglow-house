@@ -25,6 +25,20 @@ export class HousePlan {
     document.body.appendChild(this.el);
     this.open = false;
     this.sightings = [];
+    this.trail = [];
+  }
+
+  /** Remembers where you walked tonight, a point every few steps, for the plan of the night. */
+  walked(x, z, level) {
+    const last = this.trail[this.trail.length - 1];
+    if (last && last.level === level && Math.hypot(last.x - x, last.z - z) < 0.6) return;
+    this.trail.push({ x, z, level });
+    if (this.trail.length > 900) this.trail.shift();
+  }
+
+  /** A new night: the route starts again; what was seen is kept. */
+  newNight() {
+    this.trail = [];
   }
 
   toggle(on = !this.open) {
@@ -347,5 +361,94 @@ export class HousePlan {
     g.fillStyle = '#8cffc0';
     g.font = '12px Georgia';
     g.fillText('THE PLAN · M', 8, 16);
+  }
+
+  /**
+   * The night on the plan, for the death screen: the storey where it ended, the glow the floor
+   * still held, your route through the dark, the places things were seen, and the cross where
+   * it reached you.
+   */
+  drawNight(canvas, { glow, level, at, thing }) {
+    const { PLAN_ROOMS, DOORS_FOR_PLAN } = this.drawing;
+    const rooms = PLAN_ROOMS.filter((q) => q.level === level && !q.outdoor);
+    const x0 = Math.min(...rooms.map((r) => r.x0)) - 0.4;
+    const z0 = Math.min(...rooms.map((r) => r.z0)) - 0.4;
+    const x1 = Math.max(...rooms.map((r) => r.x1)) + 0.4;
+    const z1 = Math.max(...rooms.map((r) => r.z1)) + 0.4;
+    const w = canvas.width;
+    const h = canvas.height;
+    const top = 30;
+    const k = Math.min(w / (x1 - x0), (h - top - 6) / (z1 - z0));
+    const X = (x) => (w - (x1 - x0) * k) / 2 + (x - x0) * k;
+    const Z = (z) => top + (z - z0) * k;
+    const g = canvas.getContext('2d');
+    g.clearRect(0, 0, w, h);
+    for (let z = z0; z < z1; z += 0.5) {
+      for (let x = x0; x < x1; x += 0.5) {
+        const c = glow.floorCharge(x + 0.25, z + 0.25, level);
+        if (c <= 0.02) continue;
+        g.fillStyle = `rgba(140,255,192,${0.12 + c * 0.55})`;
+        g.fillRect(X(x), Z(z), k * 0.5 + 0.5, k * 0.5 + 0.5);
+      }
+    }
+    g.strokeStyle = 'rgba(207,233,220,0.8)';
+    g.lineWidth = 1.5;
+    g.font = '10px Georgia';
+    for (const r of rooms) {
+      g.strokeRect(X(r.x0), Z(r.z0), (r.x1 - r.x0) * k, (r.z1 - r.z0) * k);
+      g.fillStyle = 'rgba(207,233,220,0.55)';
+      g.fillText(r.name.replace('The ', '').toUpperCase(), X(r.x0) + 3, Z(r.z0) + 11);
+    }
+    g.fillStyle = '#000';
+    for (const d of DOORS_FOR_PLAN.filter((q) => q.level === level)) {
+      const half = 0.5 * k;
+      if (d.horizontal) g.fillRect(X(d.x) - half, Z(d.z) - 2, half * 2, 4);
+      else g.fillRect(X(d.x) - 2, Z(d.z) - half, 4, half * 2);
+    }
+    // Your route tonight, faint where it began and bright where it ended.
+    const route = this.trail.filter((p) => p.level === level);
+    g.lineWidth = 2.5;
+    g.setLineDash([4, 3]);
+    for (let i = 1; i < route.length; i += 1) {
+      g.strokeStyle = `rgba(255,255,255,${0.55 + 0.45 * (i / route.length)})`;
+      g.beginPath();
+      g.moveTo(X(route[i - 1].x), Z(route[i - 1].z));
+      g.lineTo(X(route[i].x), Z(route[i].z));
+      g.stroke();
+    }
+    g.setLineDash([]);
+    for (const s of this.sightings.filter((q) => q.level === level)) {
+      g.fillStyle = '#000';
+      g.strokeStyle = '#cfe9dc';
+      g.beginPath();
+      g.ellipse(X(s.x), Z(s.z), 3, 6, 0, 0, Math.PI * 2);
+      g.fill();
+      g.stroke();
+    }
+    if (thing) {
+      g.fillStyle = '#000';
+      g.strokeStyle = '#8cffc0';
+      g.lineWidth = 2;
+      g.beginPath();
+      g.ellipse(X(thing.x), Z(thing.z), 4, 8, 0, 0, Math.PI * 2);
+      g.fill();
+      g.stroke();
+    }
+    g.strokeStyle = '#ffffff';
+    g.lineWidth = 3;
+    const cx = X(at.x);
+    const cz = Z(at.z);
+    g.beginPath();
+    g.moveTo(cx - 7, cz - 7);
+    g.lineTo(cx + 7, cz + 7);
+    g.moveTo(cx + 7, cz - 7);
+    g.lineTo(cx - 7, cz + 7);
+    g.stroke();
+    g.fillStyle = '#8cffc0';
+    g.font = '13px Georgia';
+    g.fillText('TONIGHT ON THE PLAN', 0, 12);
+    g.fillStyle = '#9fd0b9';
+    g.font = '11px Georgia';
+    g.fillText('- - your route    ✕ where it reached you    green: still glowing', 0, 25);
   }
 }
