@@ -89,6 +89,26 @@ const loader = new THREE.TextureLoader();
  * A thing's figure: a card `height` metres tall standing on its feet, turning about its own
  * vertical axis to face the camera, eaten away where the torch lights it.
  */
+let shroudMap = null;
+/** A soft oval of dark, densest at its middle, for the shroud behind the Unlit. */
+function shroudTexture() {
+  if (shroudMap) return shroudMap;
+  const c = document.createElement('canvas');
+  c.width = 128;
+  c.height = 256;
+  const g = c.getContext('2d');
+  g.translate(64, 128);
+  g.scale(1, 2);
+  const grd = g.createRadialGradient(0, 0, 4, 0, 0, 62);
+  grd.addColorStop(0, 'rgba(255,255,255,0.75)');
+  grd.addColorStop(0.55, 'rgba(255,255,255,0.4)');
+  grd.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = grd;
+  g.fillRect(-64, -64, 128, 128);
+  shroudMap = new THREE.CanvasTexture(c);
+  return shroudMap;
+}
+
 export class HalfSeenFigure {
   constructor(kind, height, torchUniforms) {
     this.kind = kind;
@@ -148,6 +168,15 @@ float vnoise(vec3 x) {
     this.material.customProgramCacheKey = () => `half-seen-${kind}`;
     this.mesh = new THREE.Mesh(this.geometry, this.material);
     this.mesh.renderOrder = 5;
+    // The Unlit drinks the light round it: a shroud of dark behind the card, so it stands in the
+    // room rather than on it.
+    if (kind === 'unlit') {
+      const shroud = new THREE.Mesh(this.geometry.clone().scale(1.9, 1.15, 1), new THREE.MeshBasicMaterial({ map: shroudTexture(), color: 0x000000, transparent: true, depthWrite: false, fog: false }));
+      shroud.position.z = -0.06;
+      shroud.renderOrder = 4;
+      shroud.frustumCulled = false;
+      this.mesh.add(shroud);
+    }
     this.mesh.frustumCulled = false;
     this.pose = 0;
   }
