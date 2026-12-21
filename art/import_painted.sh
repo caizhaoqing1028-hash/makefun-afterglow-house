@@ -43,3 +43,31 @@ gobo() {
 }
 gobo A10_torch_gobo.png torch-gobo
 if [ -f "$SRC/A11_window_night.jpg" ]; then ffmpeg -v error -y -i "$SRC/A11_window_night.jpg" -vf "scale=384:512:flags=lanczos" -q:v 4 "$T/window-night.jpg" && echo "window window-night"; fi
+
+# The second batch: the other rooms' surfaces, the other two things, the story pictures.
+surface B01_attic_boards.jpg attic-boards
+surface B02_darkroom_wall.jpg darkroom-wall
+surface B08_cellar_brick.jpg cellar-brick
+cells() { # original, columns, cell width px, cell height px, names...
+  local file="$1" n="$2" w="$3" h="$4"
+  shift 4
+  [ -f "$SRC/$file" ] || return 0
+  local cw ch i=0
+  cw=$(( $(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 "$SRC/$file") / n ))
+  ch=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 "$SRC/$file")
+  for name in "$@"; do
+    ffmpeg -v error -y -i "$SRC/$file" -vf "crop=$cw:$ch:$((i * cw)):0,scale=$w:$h:flags=lanczos,format=rgba" "$F/$name.png" && echo "figure $name"
+    i=$((i + 1))
+  done
+}
+cells B04_sheeted_shapes.png 4 256 683 still-standing sheet-armchair sheet-coatrack still-reaching
+cells B05_moth.png 2 384 512 moth-resting moth-spread
+if [ -f "$SRC/B03_darkroom_prints.png" ]; then ffmpeg -v error -y -i "$SRC/B03_darkroom_prints.png" -vf "scale=1152:768:flags=lanczos" -q:v 3 "$P/darkroom-prints.jpg" && echo "picture darkroom-prints"; fi
+portrait() {
+  if [ -f "$SRC/$1" ]; then ffmpeg -v error -y -i "$SRC/$1" -vf "scale=640:800:flags=lanczos" -q:v 3 "$P/$2.jpg" && echo "picture $2"; fi
+}
+portrait B06a_portrait.jpg portrait
+portrait B06b_portrait_behind.jpg portrait-behind
+portrait B06c_portrait_hand.jpg portrait-hand
+if [ -f "$SRC/B09_plan_paper.jpg" ]; then ffmpeg -v error -y -i "$SRC/B09_plan_paper.jpg" -vf "scale=1152:768:flags=lanczos" -q:v 4 "$P/plan-paper.jpg" && echo "picture plan-paper"; fi
+if [ -f "$SRC/B10_house_night.jpg" ]; then ffmpeg -v error -y -i "$SRC/B10_house_night.jpg" -vf "scale=1280:-1:flags=lanczos" -q:v 4 "$P/house-night.jpg" && echo "picture house-night"; fi

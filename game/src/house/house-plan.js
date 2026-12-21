@@ -26,7 +26,7 @@ export const ROOMS = [
   { id: 'hall', name: 'The Hall', level: 'ground', x0: 7, x1: 11, z0: 6, z1: 12, walls: 'wall-hall', floor: 'floor-boards-dark', counted: false },
   { id: 'dining', name: 'The Dining Room', level: 'ground', x0: 11, x1: 18, z0: 10, z1: 18, walls: 'wall-dining', floor: 'floor-boards', counted: true },
   { id: 'shop', name: 'The Clock Shop', level: 'ground', x0: 0, x1: 7, z0: 12, z1: 18, walls: 'wall-shop', floor: 'floor-boards-dark', counted: true },
-  { id: 'entry', name: 'The Front Hall', level: 'ground', x0: 7, x1: 11, z0: 12, z1: 18, walls: 'wall-hall', floor: 'floor-tiles', counted: false },
+  { id: 'entry', name: 'The Front Hall', level: 'ground', x0: 7, x1: 11, z0: 12, z1: 18, walls: 'wall-hall', floor: 'floor-entry', counted: false },
   { id: 'attic', name: 'The Attic', level: 'attic', x0: 0, x1: 11, z0: 0, z1: 10, walls: 'wall-attic', floor: 'floor-attic', counted: true, roof: 'pitched' },
   { id: 'cellar', name: 'The Cellar', level: 'cellar', x0: 0, x1: 9, z0: 9, z1: 18, walls: 'wall-cellar', floor: 'floor-cellar', counted: true, wet: true },
 ];
@@ -51,8 +51,8 @@ export const DOORS = [
 export const STAIRS = [
   { id: 'attic-ladder', room: 'hall', x: 10.35, z: 7.0, toRoom: 'attic', tx: 9.4, tz: 6.4, yaw: Math.PI / 2, label: 'climb the ladder' },
   { id: 'attic-down', room: 'attic', x: 10.2, z: 7.1, toRoom: 'hall', tx: 9.6, tz: 7.4, yaw: Math.PI, label: 'go down the ladder' },
-  { id: 'cellar-trap', room: 'shop', x: 1.2, z: 16.8, toRoom: 'cellar', tx: 1.4, tz: 16.6, yaw: -Math.PI / 2, label: 'go down to the cellar' },
-  { id: 'cellar-up', room: 'cellar', x: 0.9, z: 17.3, toRoom: 'shop', tx: 1.9, tz: 16.6, yaw: -Math.PI / 2, label: 'climb to the shop' },
+  { id: 'cellar-trap', room: 'shop', x: 1.2, z: 16.8, toRoom: 'cellar', tx: 1.3, tz: 13.5, yaw: 0, label: 'go down to the cellar' },
+  { id: 'cellar-up', room: 'cellar', x: 1.2, z: 13.85, toRoom: 'shop', tx: 2.0, tz: 16.6, yaw: -Math.PI / 2, label: 'climb to the shop' },
 ];
 
 /** The front door, on the south wall of the front hall: the way out on the last night. */

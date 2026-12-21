@@ -79,16 +79,84 @@ function drawnCrayon(state) {
 }
 
 /**
- * A changing picture: `states` are painted image urls (or empty for the drawn stand-in),
- * shown on a sheet `w`×`h` metres. Returns {mesh, setState(i)}.
+ * The family portrait's stand-in until the painting lands: a dark oil of three seated figures,
+ * a tall shape behind them from the second state, its hand on the child and the father's face
+ * scrubbed out in the third.
  */
-export function changingPicture(states, w, h, { frame = false, curl = 0 } = {}) {
-  const textures = states.length ? states.map((url) => {
-    const t = loader.load(url);
-    t.colorSpace = THREE.SRGBColorSpace;
-    return t;
-  }) : [0, 1, 2].map(drawnCrayon);
-  const material = new THREE.MeshStandardMaterial({ map: textures[0], roughness: 0.95, metalness: 0, side: THREE.DoubleSide });
+export function drawnPortrait(state) {
+  const c = document.createElement('canvas');
+  c.width = 400;
+  c.height = 500;
+  const g = c.getContext('2d');
+  const bg = g.createRadialGradient(200, 200, 30, 200, 250, 320);
+  bg.addColorStop(0, '#3a362c');
+  bg.addColorStop(1, '#0e0d0b');
+  g.fillStyle = bg;
+  g.fillRect(0, 0, 400, 500);
+  const figure = (x, top, w, tone) => {
+    g.fillStyle = tone;
+    g.beginPath();
+    g.ellipse(x, top, w * 0.22, w * 0.28, 0, 0, Math.PI * 2);
+    g.fill();
+    g.beginPath();
+    g.moveTo(x - w * 0.5, 500);
+    g.quadraticCurveTo(x - w * 0.55, top + w * 0.4, x, top + w * 0.3);
+    g.quadraticCurveTo(x + w * 0.55, top + w * 0.4, x + w * 0.5, 500);
+    g.fill();
+  };
+  if (state >= 1) {
+    g.fillStyle = '#050505';
+    g.fillRect(170, 40, 60, 460);
+    g.beginPath();
+    g.ellipse(200, 60, 34, 40, 0, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = 'rgba(190,190,170,0.6)';
+    g.lineWidth = 3;
+    g.beginPath();
+    g.arc(200, 60, 18, 0, Math.PI * 2);
+    g.stroke();
+  }
+  figure(115, 190, 130, '#5b5446');
+  figure(285, 200, 120, '#4d473b');
+  figure(200, 300, 80, '#6a6252');
+  if (state >= 2) {
+    g.strokeStyle = '#050505';
+    g.lineWidth = 14;
+    g.beginPath();
+    g.moveTo(225, 140);
+    g.quadraticCurveTo(260, 260, 214, 330);
+    g.stroke();
+    g.fillStyle = '#050505';
+    g.beginPath();
+    g.ellipse(115, 190, 34, 40, 0, 0, Math.PI * 2);
+    g.fill();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/**
+ * A changing picture: `states` are painted image urls (or empty for the drawn stand-in),
+ * shown on a sheet `w`×`h` metres. While a painted state has not loaded (or is not shipped),
+ * `fallback(i)` draws it. Returns {group, setState(i)}.
+ */
+export function changingPicture(states, w, h, { frame = false, curl = 0, fallback = drawnCrayon } = {}) {
+  let material = null;
+  let state = 0;
+  const textures = states.length ? states.map((url, i) => {
+    const stand = fallback(i);
+    loader.load(url, (t) => {
+      t.colorSpace = THREE.SRGBColorSpace;
+      textures[i] = t;
+      if (material && state === i) {
+        material.map = t;
+        material.needsUpdate = true;
+      }
+    });
+    return stand;
+  }) : [0, 1, 2].map(fallback);
+  material = new THREE.MeshStandardMaterial({ map: textures[0], roughness: 0.95, metalness: 0, side: THREE.DoubleSide });
   const geo = new THREE.PlaneGeometry(w, h, 8, 1);
   if (curl) {
     const p = geo.attributes.position;
@@ -101,6 +169,8 @@ export function changingPicture(states, w, h, { frame = false, curl = 0 } = {}) 
   const mesh = new THREE.Mesh(geo, material);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
+  // Pictures were hung after the walls were painted: they take no glow.
+  mesh.userData.unpainted = true;
   const group = new THREE.Group();
   group.add(mesh);
   if (frame) {
@@ -110,10 +180,10 @@ export function changingPicture(states, w, h, { frame = false, curl = 0 } = {}) 
       const bar = new THREE.Mesh(new THREE.BoxGeometry(fw, fh, 0.04), wood);
       bar.position.set(x, y, 0.01);
       bar.castShadow = true;
+      bar.userData.unpainted = true;
       group.add(bar);
     }
   }
-  let state = 0;
   return {
     group,
     get state() {

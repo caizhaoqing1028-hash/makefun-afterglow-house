@@ -15,7 +15,7 @@ export class TheStillOne {
   constructor({ glow, sound, torchUniforms }) {
     this.glow = glow;
     this.sound = sound;
-    this.figure = new HalfSeenFigure('still', 1.95, torchUniforms);
+    this.figure = new HalfSeenFigure('still', 2.25, torchUniforms);
     this.x = 4;
     this.z = 5;
     this.level = 'attic';

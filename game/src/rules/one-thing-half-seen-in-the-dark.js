@@ -73,11 +73,14 @@ function drawStandIn(kind) {
 /** Painted cards by kind and pose, filled in as the art lands (urls under game/assets/). */
 export const PAINTED_CARDS = {
   unlit: ['./assets/figures/unlit-standing.png', './assets/figures/unlit-doorframe.png', './assets/figures/unlit-reaching.png'],
-  moth: [],
-  still: [],
+  moth: ['./assets/figures/moth-resting.png', './assets/figures/moth-spread.png'],
+  still: ['./assets/figures/still-standing.png', './assets/figures/still-reaching.png'],
+  decoy: ['./assets/figures/sheet-armchair.png', './assets/figures/sheet-coatrack.png'],
 };
 /** Card width over height for each kind's painted cards. */
-const CARD_ASPECT = { unlit: 2 / 3, moth: 2 / 3, still: 2 / 3 };
+const CARD_ASPECT = { unlit: 2 / 3, moth: 3 / 4, still: 3 / 8, decoy: 3 / 8 };
+/** How far below the card's bottom edge the painted feet stand, as a fraction of its height. */
+const CARD_FOOT = { unlit: 0, moth: 0, still: 0.067, decoy: 0.067 };
 
 const loader = new THREE.TextureLoader();
 
@@ -96,7 +99,7 @@ export class HalfSeenFigure {
     }) : [drawStandIn(kind)];
     const aspect = cards.length ? CARD_ASPECT[kind] : 0.5;
     this.geometry = new THREE.PlaneGeometry(height * aspect, height);
-    this.geometry.translate(0, height / 2, 0);
+    this.geometry.translate(0, height / 2 - (cards.length ? CARD_FOOT[kind] : 0) * height, 0);
     // The Unlit burns away in the beam; the Moth and the Still One are only lit by it.
     const burnable = kind === 'unlit' ? 1 : 0;
     this.uniforms = { ...torchUniforms, uBurnable: { value: burnable }, uTorchLit: { value: 1 - burnable }, uTime: { value: 0 }, uRim: { value: 0 } };

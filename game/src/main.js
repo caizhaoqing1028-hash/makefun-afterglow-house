@@ -28,6 +28,14 @@ import { brushMarksTexture } from './assets/brush-marks.js';
 import { loadCatalogue } from './rooms/furniture-catalogue.js';
 import { PickUps } from './rooms/things-you-pick-up.js';
 import { dressNursery, nurseryOnNight } from './rooms/nursery.js';
+import { SHOP_MODELS, clockShopOnNight, dressClockShop } from './rooms/clock-shop.js';
+import { PARLOUR_MODELS, dressParlour, parlourOnNight } from './rooms/parlour.js';
+import { DINING_MODELS, diningRoomOnNight, dressDiningRoom } from './rooms/dining-room.js';
+import { DARKROOM_MODELS, darkroomOnNight, developPrint, dressDarkroom } from './rooms/darkroom.js';
+import { CONSERVATORY_MODELS, conservatoryOnNight, dressConservatory, glassReflection } from './rooms/conservatory.js';
+import { ATTIC_MODELS, atticOnNight, dressAttic, rockTheChair, sheetedShapes } from './rooms/attic.js';
+import { CELLAR_MODELS, cellarBulb, cellarOnNight, dressCellar } from './rooms/cellar.js';
+import { PASSAGE_MODELS, dressPassages, porchLight } from './rooms/passages.js';
 
 const params = new URLSearchParams(location.search);
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -237,6 +245,23 @@ function levelOfRoom(id) {
   return id === 'attic' ? 'attic' : id === 'cellar' ? 'cellar' : 'ground';
 }
 
+/** Moves tonight's plan on, and lets the house answer a finished errand. */
+function advance(dt, how) {
+  const before = plan.goal;
+  const result = plan.update(dt, how);
+  if (result && before) goalDone(before.id);
+  return result;
+}
+
+function goalDone(id) {
+  if (id === 'develop') developPrint(game.rooms.darkroom);
+  if (id === 'fuse') {
+    game.rooms.cellar.lit = true;
+    porchLight(game.rooms.passages, true);
+    sound.sting(0.25);
+  }
+}
+
 const beamPos = new THREE.Vector3();
 const beamDir = new THREE.Vector3();
 const beam = { pos: beamPos, dir: beamDir };
@@ -275,7 +300,7 @@ function step(dt) {
       pickups.take(reach.item);
       sound.pickup();
       if (reach.item.kind === 'battery') battery.spares += 1;
-      else if (plan.update(dt, { near: true, still: true, use: true }) === 'night') nightDone();
+      else if (advance(dt, { near: true, still: true, use: true }) === 'night') nightDone();
     } else if (reach.kind === 'stair') {
       const s = reach.stair;
       const toLevel = levelOfRoom(s.toRoom);
@@ -289,7 +314,7 @@ function step(dt) {
     }
   }
   if (reach && reach.kind === 'hold') {
-    if (plan.update(dt, { near: true, still: controls.moving < 0.15, use: keys.use }) === 'night') nightDone();
+    if (advance(dt, { near: true, still: controls.moving < 0.15, use: keys.use }) === 'night') nightDone();
   }
   keys.usePressed = false;
 
@@ -300,6 +325,13 @@ function step(dt) {
     const moved = controls.moving * dt;
     if (game.mode === 'play' && stillOne.update(dt, player, moved, controls.pace === 'hurry') === 'caught') caught(room?.name ?? 'the dark', 'still');
   }
+  const r = game.rooms;
+  const danger = unlit.active && unlit.level === 'ground' && game.mode === 'play' ? unlit : null;
+  r.shop?.clocks.update(dt, danger, player.level === 'ground' ? player : null);
+  r.reflect?.(player, unlit, camera);
+  r.sheets?.(camera, clock);
+  if (r.attic) rockTheChair(r.attic, dt, stillOne.active && stillOne.level === 'attic' && controls.moving > 0.1);
+  if (r.cellar) cellarBulb(r.cellar, dt);
   moth.render(camera);
   stillOne.render(camera, controls.moving > 0.1);
   if (unlit.active && unlit.level === player.level && playerCanSee(glow, player, unlit.x, unlit.z)) housePlan.sighted('unlit', unlit.x, unlit.z, unlit.level, clock);
@@ -323,14 +355,47 @@ function frame(now) {
 }
 
 async function boot() {
-  await loadCatalogue([
+  await loadCatalogue([...new Set([
     'cot', 'rocking_horse', 'bookshelf', 'music_box', 'letter_blocks', 'star_ball', 'braided_rug', 'teddy_bear', 'panelled_door',
     'notebook', 'battery', 'film_canister', 'door_key', 'fuse',
-  ]);
-  game.rooms.nursery = dressNursery(house.roomGroups.get('nursery'), colliders);
+    ...SHOP_MODELS, ...PARLOUR_MODELS, ...DINING_MODELS, ...DARKROOM_MODELS, ...CONSERVATORY_MODELS, ...ATTIC_MODELS, ...CELLAR_MODELS, ...PASSAGE_MODELS,
+  ])]);
+  const groupOf = (id) => house.roomGroups.get(id);
+  const r = game.rooms;
+  r.nursery = dressNursery(groupOf('nursery'), colliders);
+  r.shop = dressClockShop(groupOf('shop'), colliders, sound);
+  r.parlour = dressParlour(groupOf('parlour'), colliders);
+  r.dining = dressDiningRoom(groupOf('dining'), colliders);
+  r.darkroom = dressDarkroom(groupOf('darkroom'), colliders);
+  r.conservatory = dressConservatory(groupOf('conservatory'), colliders);
+  r.attic = dressAttic(groupOf('attic'), colliders);
+  r.cellar = dressCellar(groupOf('cellar'), colliders);
+  r.passages = dressPassages(groupOf('hall'), colliders);
+  r.reflect = glassReflection(scene, unlit.figure);
+  r.sheets = sheetedShapes(scene, beamUniforms);
   roomChanges.register('nursery', (n) => {
-    nurseryOnNight(game.rooms.nursery, n);
+    nurseryOnNight(r.nursery, n);
     return n > 0;
+  });
+  roomChanges.register('shop', (n) => {
+    clockShopOnNight(r.shop, n);
+    return n > 0;
+  });
+  roomChanges.register('parlour', (n) => {
+    parlourOnNight(r.parlour, n);
+    return n > 0;
+  });
+  roomChanges.register('dining', (n) => diningRoomOnNight(r.dining, n));
+  roomChanges.register('darkroom', (n) => {
+    r.darkroom.developed = false;
+    return darkroomOnNight(r.darkroom, n);
+  });
+  roomChanges.register('conservatory', (n) => conservatoryOnNight(r.conservatory, n));
+  roomChanges.register('attic', (n) => atticOnNight(r.attic, n));
+  roomChanges.register('cellar', (n) => cellarOnNight(r.cellar, n));
+  roomChanges.register('porch', () => {
+    porchLight(r.passages, false);
+    return false;
   });
   paintHouse();
   startNight(0);

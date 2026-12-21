@@ -6,7 +6,7 @@
 import { SPENT } from './afterglow-fades-behind-you.js';
 
 const CSS = `
-.plan { position: fixed; inset: 0; display: none; background: rgba(1,4,3,0.95); z-index: 15; }
+.plan { position: fixed; inset: 0; display: none; background: linear-gradient(rgba(1,4,3,0.3), rgba(1,4,3,0.55)), #05090a url(./assets/pictures/plan-paper.jpg) center / cover; z-index: 15; }
 .plan.show { display: block; }
 .plan canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 `;

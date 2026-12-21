@@ -213,6 +213,46 @@ export class HouseSound {
     p.connect(this.reverb.input);
   }
 
+  /** One clock's tick at its place on the wall: a short dry knock, pitched by the clock. */
+  clockTick(at, level = 0.2) {
+    if (!this.ctx) return;
+    const ctx = this.ctx;
+    const t = ctx.currentTime + Math.random() * 0.06;
+    const src = this.noiseSource();
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 1800 + ((at.x * 997 + at.z * 431) % 1400);
+    bp.Q.value = 9;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(level, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.035);
+    src.connect(bp).connect(g);
+    this.route(g, at);
+    src.start(t);
+    src.stop(t + 0.05);
+  }
+
+  /** A clock stopping: its last tick catches, the spring lets go with a soft whirr. */
+  clockStop(at) {
+    if (!this.ctx) return;
+    const ctx = this.ctx;
+    const t = ctx.currentTime;
+    const o = ctx.createOscillator();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(90, t);
+    o.frequency.exponentialRampToValueAtTime(30, t + 0.35);
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 600;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.06, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
+    o.connect(lp).connect(g);
+    this.route(g, at);
+    o.start(t);
+    o.stop(t + 0.45);
+  }
+
   /** The torch switch: two clicks. */
   click() {
     if (!this.ctx) return;

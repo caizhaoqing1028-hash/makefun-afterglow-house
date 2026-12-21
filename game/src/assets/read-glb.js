@@ -100,7 +100,14 @@ function buildMaterial(gltf, bitmaps, index, hasColours) {
   if (def.alphaMode === 'BLEND' || transmission > 0.5) {
     m.transparent = true;
     m.depthWrite = false;
-    if (transmission > 0.5) m.opacity = Math.min(m.opacity, 0.25);
+    if (transmission > 0.5) {
+      // Glass: mostly see-through, a dark tint and a sharp highlight where the torch catches it.
+      m.opacity = Math.min(m.opacity, 0.14);
+      m.color.multiplyScalar(0.5);
+      m.roughness = Math.min(m.roughness, 0.08);
+      m.metalness = 0;
+      m.userData.glass = true;
+    }
   }
   if (def.alphaMode === 'MASK') m.alphaTest = def.alphaCutoff ?? 0.5;
   m.side = def.doubleSided ? THREE.DoubleSide : THREE.FrontSide;

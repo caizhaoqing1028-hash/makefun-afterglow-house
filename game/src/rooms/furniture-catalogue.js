@@ -52,6 +52,20 @@ export function placePiece(name, x, floorY, z, yaw = 0, { tip = 0, lift = 0, sca
   return holder;
 }
 
+/**
+ * A furnisher for one room: `put(name, x, z, yaw, opts)` places a piece on the room's floor
+ * (opts.y lifts it, opts.collide = false lets you walk through it, opts.tip lays it over) and
+ * adds its footprint to the walls the player slides along. Returns the placed group.
+ */
+export function furnisher(group, colliders, level, floorY) {
+  return (name, x, z, yaw = 0, { y = 0, collide = true, tip = 0, scale = 1, inset = 0.02 } = {}) => {
+    const piece = placePiece(name, x, floorY, z, yaw, { tip, lift: y, scale });
+    group.add(piece);
+    if (collide) colliders.push(...footprintSegments(piece, level, inset));
+    return piece;
+  };
+}
+
 /** The footprint of a placed piece as a collision box the walking code slides around. */
 export function footprintSegments(holder, level, inset = 0.02) {
   holder.updateMatrixWorld(true);
