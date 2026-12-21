@@ -10,7 +10,7 @@ const CSS = `
 .endcard.outside .text { margin-left: 6vw; max-width: 46vw; }
 .endcard.outside .stats { justify-content: flex-start; gap: 26px; }
 .endcard .stats div { white-space: nowrap; }
-.endcard .figure { position: absolute; left: 50%; bottom: -4%; height: 104%; transform: translateX(-50%); opacity: 0.9; filter: brightness(0.62) drop-shadow(0 0 30px rgba(140,255,192,0.25)); }
+.endcard .figure { position: absolute; left: 50%; bottom: -4%; height: 104%; transform: translateX(-50%); opacity: 0.9; filter: brightness(0.8) contrast(1.1) drop-shadow(0 0 30px rgba(140,255,192,0.3)); }
 .endcard .text { background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.45) 55%, rgba(0,0,0,0) 75%); padding: 26px 60px; }
 .endcard .text { position: relative; z-index: 2; max-width: 980px; padding: 0 40px; }
 .endcard .kicker { font-size: 18px; letter-spacing: 8px; color: #8cffc0; }

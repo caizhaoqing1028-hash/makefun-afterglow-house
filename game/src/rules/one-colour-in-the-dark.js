@@ -23,7 +23,8 @@ uniform float uTime;
 uniform vec2 uSize;
 uniform float uDread;
 varying vec2 vUv;
-float grain(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+// Grain from whole pixel coordinates (a sine hash of large numbers draws diagonal stripes).
+float grain(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 void main() {
   vec3 c = texture2D(tFrame, vUv).rgb;
   float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
@@ -36,7 +37,7 @@ void main() {
   // The frame falls away at its edges, more so as the dread rises.
   float r = length((vUv - 0.5) * vec2(uSize.x / uSize.y, 1.0));
   c *= mix(1.0, smoothstep(1.05, 0.25, r), 0.55 + 0.25 * uDread);
-  c += (grain(vUv * uSize + uTime * 61.0) - 0.5) * 0.018;
+  c += (grain(floor(vUv * uSize) + floor(fract(uTime * 0.37) * 997.0)) - 0.5) * 0.018;
   gl_FragColor = vec4(max(c, 0.0), 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
