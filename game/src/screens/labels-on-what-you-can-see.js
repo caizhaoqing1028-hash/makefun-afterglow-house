@@ -1,7 +1,7 @@
 // Labels on what you can see in the dark: each thing on your storey that is in sight gets its
-// name, its distance and the one rule it lives by, pinned beside it on the screen; and the floor
-// your beam has charged gets a label of its own, how long until it is spent and the Unlit may
-// stand there. The readout draws them (ResourceReadout.tagThings).
+// name, its distance and the one rule it lives by, pinned beside it on the screen. On the first
+// night the floor your beam has charged gets a label too, to teach the rule: how long until it is
+// spent and the Unlit may stand there. The readout draws them (ResourceReadout.tagThings).
 import * as THREE from 'three';
 import { SPENT } from '../rules/afterglow-fades-behind-you.js';
 import { playerCanSee } from '../rules/corners-hide-what-is-around-them.js';
@@ -23,7 +23,7 @@ const toScreen = (v, dx, dy) => ({ sx: ((v.x + 1) / 2) * window.innerWidth + dx,
  * the four threats, `levels` the storeys' floor heights, `sideLearned` whether it has learned the
  * side you leave dark.
  */
-export function labelWhatYouCanSee({ camera, glow, player, levels, things, sideLearned }) {
+export function labelWhatYouCanSee({ camera, glow, player, levels, things, sideLearned, teach = true }) {
   const seen = [];
   for (const [t, name, rule, head] of thingLabels(things, sideLearned)) {
     if (!t.active || t.level !== player.level) continue;
@@ -38,7 +38,7 @@ export function labelWhatYouCanSee({ camera, glow, player, levels, things, sideL
   }
   // The rule itself, where you can see it: the brightest charged floor in view, unless a thing
   // is already close (then that is what you look at).
-  if (seen.some((t) => t.distance < 3)) return seen;
+  if (!teach || seen.some((t) => t.distance < 3)) return seen;
   const ahead = camera.getWorldDirection(new THREE.Vector3());
   const flat = Math.hypot(ahead.x, ahead.z) || 1;
   let lit = null;
