@@ -368,7 +368,7 @@ export class HousePlan {
    * still held, your route through the dark, the places things were seen, and the cross where
    * it reached you.
    */
-  drawNight(canvas, { glow, level, at, thing }) {
+  drawNight(canvas, { glow, level, at, thing, escaped = false }) {
     const { PLAN_ROOMS, DOORS_FOR_PLAN } = this.drawing;
     const rooms = PLAN_ROOMS.filter((q) => q.level === level && !q.outdoor);
     const x0 = Math.min(...rooms.map((r) => r.x0)) - 0.4;
@@ -439,16 +439,19 @@ export class HousePlan {
     const cx = X(at.x);
     const cz = Z(at.z);
     g.beginPath();
-    g.moveTo(cx - 7, cz - 7);
-    g.lineTo(cx + 7, cz + 7);
-    g.moveTo(cx + 7, cz - 7);
-    g.lineTo(cx - 7, cz + 7);
+    if (escaped) g.arc(cx, cz, 7, 0, Math.PI * 2);
+    else {
+      g.moveTo(cx - 7, cz - 7);
+      g.lineTo(cx + 7, cz + 7);
+      g.moveTo(cx + 7, cz - 7);
+      g.lineTo(cx - 7, cz + 7);
+    }
     g.stroke();
     g.fillStyle = '#8cffc0';
     g.font = '13px Georgia';
     g.fillText('TONIGHT ON THE PLAN', 0, 12);
     g.fillStyle = '#9fd0b9';
     g.font = '11px Georgia';
-    g.fillText('- - your route    ✕ where it reached you    green: still glowing', 0, 25);
+    g.fillText(`- - your route    ${escaped ? '○ where you got out' : '✕ where it reached you'}    green: still glowing`, 0, 25);
   }
 }

@@ -255,7 +255,7 @@ function nightDone() {
   controls.enabled = false;
   document.exitPointerLock?.();
   if (plan.night === NIGHTS.length - 1) {
-    ends.escaped({ stats: stats(), learned: habits.list() });
+    ends.escaped({ stats: stats(), learned: habits.list(), drawNight: (canvas) => housePlan.drawNight(canvas, { glow, level: player.level, at: { x: player.x, z: player.z }, thing: null, escaped: true }) });
     ends.onDismiss = () => {
       ends.hide();
       title.show(true);
@@ -581,4 +581,4 @@ function stageShot(name) {
 }
 
 boot();
-window.__game = { hiding, listener, paint, daubAhead, caught, lunge, moth, stillOne, housePlan, controls, torch, battery, scene, camera, renderer, glow, unlit, director, habits, plan, pickups, game, step, setLevel, stageShot, startNight };
+window.__game = { ends, nightDone, hiding, listener, paint, daubAhead, caught, lunge, moth, stillOne, housePlan, controls, torch, battery, scene, camera, renderer, glow, unlit, director, habits, plan, pickups, game, step, setLevel, stageShot, startNight };

@@ -8,7 +8,8 @@ const CSS = `
 .endcard.show { display: flex; }
 .endcard.outside { background: linear-gradient(90deg, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.7) 40%, rgba(0,0,0,0.15) 75%), #000 url(./assets/pictures/house-night.jpg) right center / cover; align-items: flex-start; text-align: left; }
 .endcard.outside .text { margin-left: 6vw; max-width: 46vw; }
-.endcard.outside .stats { justify-content: flex-start; }
+.endcard.outside .stats { justify-content: flex-start; gap: 26px; }
+.endcard .stats div { white-space: nowrap; }
 .endcard .figure { position: absolute; left: 50%; bottom: -4%; height: 104%; transform: translateX(-50%); opacity: 0.9; filter: brightness(0.62) drop-shadow(0 0 30px rgba(140,255,192,0.25)); }
 .endcard .text { background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.45) 55%, rgba(0,0,0,0) 75%); padding: 26px 60px; }
 .endcard .text { position: relative; z-index: 2; max-width: 980px; padding: 0 40px; }
@@ -82,8 +83,9 @@ export class EndScreens {
   }
 
   /** Out of the front door on the last night. */
-  escaped({ stats, learned }) {
+  escaped({ stats, learned, drawNight }) {
     this.el.innerHTML = `
+      ${drawNight ? '<div class="nightmap"><canvas width="320" height="250"></canvas></div>' : ''}
       <div class="text">
         <div class="kicker">THE THIRD NIGHT · THE DOOR</div>
         <h1>YOU LEFT THE HOUSE</h1>
@@ -92,6 +94,7 @@ export class EndScreens {
         ${this.learnedList(learned)}
         <div class="again">CLICK TO WALK BACK IN</div>
       </div>`;
+    if (drawNight) drawNight(this.el.querySelector('.nightmap canvas'));
     this.el.classList.add('show', 'outside');
   }
 
