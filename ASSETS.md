@@ -33,12 +33,16 @@ never these images on their own.
 | `assets/textures/cellar-brick.jpg` | B08 | Wet brick in the cellar and the conservatory's low walls |
 | `assets/pictures/plan-paper.jpg` | B09 | Father's drafting paper under the house plan (M) |
 | `assets/pictures/house-night.jpg` | B10 | The house at night, behind the title and the escape |
+| `assets/pictures/clock-dials.jpg` | B07 | Nine enamel dials for the clocks in the shop and on the easel |
+| `assets/figures/unlit-face.png` | C01 | The Unlit's blank dial face, close, the moment it catches you |
+| `assets/figures/listener-listening.png`, `listener-rising.png` | D01 | The Listener crouched to listen, and risen |
+| `assets/figures/listener-face.png` | D02 | The Listener's paper horn, close, the moment it catches you |
 
 ## Models (our programs, built with sand3d)
 
 Every piece of furniture and every prop in `assets/models/` is built by our own Python programs
 in `art/` (`furniture.py`, `nursery.py`, `items.py`, `shop.py`, `parlour.py`, `darkroom.py`,
-`attic.py`), run headless in Blender with the sand3d modelling library (Apache-2.0; not shipped,
+`attic.py`, `cellar_rooms.py`, `garden.py`), run headless in Blender with the sand3d modelling library (Apache-2.0; not shipped,
 `art/run_sand3d.py` points at it). Textures on the models (grain, worn paint, rust, linen, velvet,
 marble) are patterns those programs define. `art/slim-textures.mjs` re-encodes them as JPEG.
 
@@ -49,6 +53,10 @@ marble) are patterns those programs define. `art/slim-textures.mjs` re-encodes t
 - Clock dials and hands, the darkroom's blank prints, the stand-in portrait and drawing, the
   stand-in silhouettes: `game/src/rooms/clock-faces.js`, `darkroom.js`, `story-pictures.js`,
   `game/src/rules/one-thing-half-seen-in-the-dark.js`.
+- The garden's lawn, its sheets on the line, the fence; the wet paint you daub, the spilt paint
+  and small green hands in the paint room, the words in the bathroom mirror's steam:
+  `game/src/rooms/garden.js`, `under-the-house.js`, `upstairs.js`,
+  `game/src/rules/scarce-light-forces-choices.js`.
 - Every sound (footsteps, ticking clocks, breath, the stings, the things' sounds): synthesized
   with WebAudio in `game/src/sound/spatial-sound.js`. No recordings.
 
