@@ -29,6 +29,8 @@ export const ROOMS = [
   { id: 'entry', name: 'The Front Hall', level: 'ground', x0: 7, x1: 11, z0: 12, z1: 18, walls: 'wall-hall', floor: 'floor-entry', counted: false },
   { id: 'attic', name: 'The Attic', level: 'attic', x0: 0, x1: 11, z0: 0, z1: 10, walls: 'wall-attic', floor: 'floor-attic', counted: true, roof: 'pitched' },
   { id: 'cellar', name: 'The Cellar', level: 'cellar', x0: 0, x1: 9, z0: 9, z1: 18, walls: 'wall-cellar', floor: 'floor-cellar', counted: true, wet: true },
+  { id: 'paintroom', name: "Father's Paint Room", level: 'cellar', x0: 9, x1: 18, z0: 9, z1: 13.5, walls: 'wall-cellar', floor: 'floor-cellar', counted: true },
+  { id: 'coalstore', name: 'The Coal Store', level: 'cellar', x0: 9, x1: 18, z0: 13.5, z1: 18, walls: 'wall-cellar', floor: 'floor-cellar', counted: true, wet: true },
 ];
 
 /** Doors between rooms on one level: the two rooms and the door's centre on their shared wall. */
@@ -42,6 +44,9 @@ export const DOORS = [
   { a: 'parlour', b: 'nursery', at: 5 },
   { a: 'parlour', b: 'shop', at: 2 },
   { a: 'dining', b: 'conservatory', at: 15.5 },
+  { a: 'cellar', b: 'paintroom', at: 11.2 },
+  { a: 'cellar', b: 'coalstore', at: 15.2 },
+  { a: 'paintroom', b: 'coalstore', at: 13.6 },
 ];
 
 /**

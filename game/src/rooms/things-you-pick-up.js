@@ -1,7 +1,7 @@
 // The things you pick up each night: the night's goal items where its plan puts them, the
 // few spare batteries and Father's tins of luminous paint. Each sits where you can reach it, turns slowly in your light so it
 // catches the eye, and is gone once taken.
-import { LEVELS } from '../house/house-plan.js';
+import { LEVELS, ROOMS } from '../house/house-plan.js';
 import { placePiece } from './furniture-catalogue.js';
 
 export class PickUps {
@@ -67,7 +67,6 @@ export class PickUps {
   }
 }
 
-const ROOM_LEVEL = { attic: 'attic', cellar: 'cellar' };
 function roomLevel(room) {
-  return ROOM_LEVEL[room] ?? 'ground';
+  return ROOMS.find((r) => r.id === room)?.level ?? 'ground';
 }

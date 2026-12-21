@@ -17,6 +17,8 @@ const LOWER_WALL = {
   shop: { set: 'wall-shop', top: 2.8 },
   attic: { set: 'wall-attic', top: 3 },
   cellar: { set: 'wall-cellar', top: 3 },
+  paintroom: { set: 'wall-cellar', top: 3 },
+  coalstore: { set: 'wall-cellar', top: 3 },
 };
 
 /** A rectangle on a wall facing into the room; `a0..a1` along the wall, `y0..y1` above `base`. */

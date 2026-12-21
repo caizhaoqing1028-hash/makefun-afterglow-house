@@ -40,7 +40,7 @@ export function dressCellar(group, colliders) {
   put('barrel', 8.3, 17.3, 0.3);
   put('barrel', 7.55, 17.45, 1.2);
   put('barrel', 8.1, 12.6, 0.9, { tip: Math.PI / 2, inset: 0.08 });
-  put('crate_stack', 8.2, 14.6, -1.3);
+  put('crate_stack', 3.8, 9.65, 0.1);
   const puddles = [puddle(3.0, 12.2, 1.3, 0.9, y), puddle(5.6, 13.8, 1.0, 1.4, y), puddle(2.4, 10.2, 0.7, 0.5, y), puddle(6.9, 11.0, 0.8, 0.6, y)];
   for (const p of puddles) group.add(p);
   // The bulb on its flex, dark until the fuse is fitted.
