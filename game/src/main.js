@@ -95,6 +95,8 @@ const player = { x: 0, z: 0, level: 'ground', look: { x: 0, z: -1 }, move: { x: 
 const setLevel = (name) => {
   player.level = name;
   controls.collision = colliders.filter((s) => s.level === name);
+  // Floors and ceilings hide the other storeys: do not draw them, or cast their shadows.
+  for (const room of ROOMS) house.roomGroups.get(room.id).visible = room.level === name;
 };
 
 const game = { mode: 'title', rooms: {}, nightClock: 0, batteryUsed: 0, entered: new Set(), message: '', messageTimer: 0 };

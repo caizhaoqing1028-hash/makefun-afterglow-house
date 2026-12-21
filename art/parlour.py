@@ -90,7 +90,7 @@ def standard_lamp():
     finish(wood, "walnut", dark_walnut(seed=96, tile=200))
     shade = s3d.loft("lamp_shade", s3d.station(0, 480, 480, n=2), s3d.station(320, 300, 300, n=2), tip=("flat", "flat"))
     shade = s3d.shell(shade, 4, open="start end")
-    s3d.displace(shade, 6, 40, noise="ridged", seed=3)
+    s3d.displace(shade, 6, 90, seed=3)
     shade = s3d.at(shade, x=30, z=1390, ry=9)
     pleat = s3d.pattern("stripes", (14, 1e6)).warp(s3d.pattern("perlin", 60), 2)
     burn = s3d.pattern("perlin", 90, octaves=3, seed=5)

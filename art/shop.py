@@ -256,6 +256,8 @@ def build(pieces):
     failed = []
     for name in wanted:
         s3d.empty_scene()
+        # Sixteen segments a turn: round enough in torchlight, small enough to ship forty pieces.
+        s3d.facets(16)
         try:
             s3d.export(pieces[name](), os.path.join(out_dir, f"{name}.glb"))
             print(f"wrote {name}")

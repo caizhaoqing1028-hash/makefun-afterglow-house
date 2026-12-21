@@ -1,0 +1,43 @@
+# Afterglow House
+
+[![best-horror-game-20261220-1600](https://make.fun/badge/best-horror-game-20261220-1600.svg)](https://make.fun/c/best-horror-game-20261220-1600)
+[![rank](https://make.fun/badge/best-horror-game-20261220-1600/caizhaoqing1028-hash/makefun-afterglow-house/rank.svg)](https://make.fun/c/best-horror-game-20261220-1600)
+[![reward](https://make.fun/badge/best-horror-game-20261220-1600/caizhaoqing1028-hash/makefun-afterglow-house/reward.svg)](https://make.fun/c/best-horror-game-20261220-1600)
+
+**It can only stand where your light has faded.**
+
+A first-person horror game for the desktop browser, keyboard and mouse. Aurel Merrow painted
+every wall of his house with the luminous paint he used on clock dials, so his daughter would
+never be in the dark. Your torch charges the paint; it glows green behind you and slowly dies.
+The thing that lives in the house can only stand where the glow has gone out.
+
+- **8 rooms**: the clock shop, the nursery, the parlour, the dining room, the darkroom, the
+  conservatory, the attic and the cellar, each with its own story and its own trick.
+- **3 nights**: Father's notebooks; the photographs; the door.
+- **3 things in the dark**: the Unlit (stands where the light faded), the Moth (drinks the
+  brightest light), the Still One (moves only when you do).
+- **4 habits it learns**: the side you never light, the door you always use, the room you rest
+  in, how often you narrow the beam.
+
+## Play
+
+```
+node serve.ts
+```
+
+Then open http://localhost:8080 in desktop Chrome and click to go in.
+
+WASD walk · mouse look · F torch · hold right mouse to narrow the beam · Shift hurry · Ctrl creep ·
+E take, hold to use · R change battery · M the house plan
+
+## How it is made
+
+- `game/src/rules/`: one file for each rule of the game, named for what it does
+  (`light-falls-off.js`, `afterglow-fades-behind-you.js`, `scarce-light-forces-choices.js`, …).
+- `game/src/threats/`: the three things in the dark.
+- `game/src/rooms/`: one file a room: its furniture, its story and how it changes each night.
+- `game/src/house/`: the floor plan, the walls and doors built from it, the night at the windows.
+- `art/`: the programs that model the furniture (sand3d in Blender) and import the painted art.
+- `ASSETS.md`: where every image, model and sound comes from.
+
+three.js r170 (MIT) is vendored as `game/vendor/three.module.min.js`.
