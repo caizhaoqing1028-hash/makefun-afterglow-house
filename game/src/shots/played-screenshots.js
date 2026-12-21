@@ -181,6 +181,8 @@ function stillShot(api) {
     api.controls.yaw = Math.atan2(-(stillOne.x - api.controls.position.x), -(stillOne.z - api.controls.position.z)) - 0.12;
     play(api, 0.2, { pitch: -0.12 });
     document.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyH' }));
+    play(api, 0.05, { pitch: -0.12 });
+    freeze(api);
   }
   while (api.game.mode === 'lunge') if (api.lunge.update(1 / FPS, api.camera)) api.game.afterLunge();
 }

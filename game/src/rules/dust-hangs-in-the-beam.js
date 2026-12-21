@@ -47,7 +47,7 @@ export class DustInTheBeam {
           float rim = smoothstep(uTorchCos, mix(uTorchCos, 1.0, 0.45), cosA);
           float lux = uTorchCandela * 0.176 * rim / max(0.35, d * d);
           float twinkle = 0.55 + 0.45 * sin(uTime * (0.7 + seed * 1.6) + seed * 60.0);
-          vLight = clamp(lux * 0.2, 0.0, 1.0) * twinkle * smoothstep(0.25, 0.7, d);
+          vLight = clamp(lux * 0.1, 0.0, 1.0) * twinkle * smoothstep(0.25, 0.7, d) * smoothstep(5.0, 2.0, d);
           vec4 mv = modelViewMatrix * vec4(p, 1.0);
           gl_Position = projectionMatrix * mv;
           gl_PointSize = max(1.5, (0.007 + 0.012 * seed) * uScale / max(0.2, -mv.z));
