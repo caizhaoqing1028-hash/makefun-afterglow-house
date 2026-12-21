@@ -8,7 +8,7 @@
 import { LEVELS, roomById } from '../house/house-plan.js';
 import { footprintSegments, placePiece } from './furniture-catalogue.js';
 import { changingPicture } from './story-pictures.js';
-import { DAMP, stainWall } from './wear-and-decay.js';
+import { DAMP, cobwebs, fallenPlaster, peelingStrip, roomCorners, scatterPapers, stainWall } from './wear-and-decay.js';
 
 export const NURSERY_STORY = {
   title: 'The Nursery',
@@ -52,6 +52,15 @@ export function dressNursery(group, colliders) {
   stainWall(group, DAMP, 1.2, y + 2.05, room.z0 + 0.08, 'north', 1.7, 1.5);
   stainWall(group, DAMP, room.x1 - 0.08, y + 2.1, 1.7, 'east', 1.5, 1.4, true);
   stainWall(group, DAMP, 3.2, y + 2.1, room.z1 - 0.08, 'south', 1.8, 1.5, true);
+  // Shut up twenty years: webs in every corner, the paper coming off over the cot, plaster down
+  // by the door, and Father's pages dropped where the horse went over.
+  cobwebs(group, roomCorners(room), y + LEVELS[room.level].ceiling, 1.0);
+  peelingStrip(group, room.x1 - 0.08, y + 2.0, 3.9, 'east', 0.46, 0.95);
+  peelingStrip(group, room.x1 - 0.08, y + 2.05, 2.05, 'east', 0.4, 0.85);
+  fallenPlaster(group, { x0: 6.2, x1: 6.9, z0: 4.9, z1: 5.8 }, y, 3);
+  scatterPapers(group, { x0: 3.7, x1: 5.6, z0: 3.6, z1: 5.5 }, y, 6, 5);
+  scatterPapers(group, { x0: 4.9, x1: 5.85, z0: 2.3, z1: 4.2 }, y, 5, 9);
+  add(placePiece('dining_chair', 1.5, y, 4.7, 0.9, { tip: Math.PI / 2, inset: 0.1 }));
   return {
     drawing,
     musicBox: { x: 6.6, y: y + 1.35, z: 0.85 },

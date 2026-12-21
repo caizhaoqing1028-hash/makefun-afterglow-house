@@ -7,6 +7,7 @@
 import { LEVELS, roomById } from '../house/house-plan.js';
 import { HalfSeenFigure } from '../rules/one-thing-half-seen-in-the-dark.js';
 import { furnisher } from './furniture-catalogue.js';
+import { cobwebs, roomCorners, scatterPapers } from './wear-and-decay.js';
 
 export const ATTIC_MODELS = ['sheeted_wardrobe', 'sheeted_chair', 'sheeted_mirror', 'steamer_trunk', 'dress_form', 'rocking_chair', 'crate_stack', 'iron_bed', 'hatch_frame', 'ladder'];
 
@@ -24,6 +25,11 @@ export function dressAttic(group, colliders) {
   put('iron_bed', 7.0, 2.9, 0, { inset: 0.05 });
   put('crate_stack', 9.3, 2.7, -0.4);
   put('hatch_frame', 10.3, 6.55, 0, { collide: false });
+  // Webs slung under the ridge and in the low corners, papers spilled from the trunk.
+  cobwebs(group, [[1.4, 5.0, 1, 0], [5.6, 5.0, -1, 0], [9.2, 5.0, 1, 0]], y + LEVELS[room.level].ceiling, 1.1);
+  cobwebs(group, roomCorners(room), y + LEVELS[room.level].eaves + 0.25, 0.55);
+  scatterPapers(group, { x0: 1.6, x1: 3.2, z0: 3.6, z1: 5.0 }, y, 6, 31);
+  scatterPapers(group, { x0: 5.6, x1: 7.6, z0: 6.4, z1: 7.8 }, y, 4, 33);
   return { form, rocker, rock: 0, rockPhase: 0, film: { x: 1.3, y: y + 0.57, z: 3.4 } };
 }
 

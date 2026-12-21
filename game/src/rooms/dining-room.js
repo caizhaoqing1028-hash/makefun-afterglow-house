@@ -6,7 +6,7 @@
 // as if someone got up from the table to meet you.
 import { LEVELS, roomById } from '../house/house-plan.js';
 import { furnisher, placePiece } from './furniture-catalogue.js';
-import { DAMP, stainWall } from './wear-and-decay.js';
+import { DAMP, cobwebs, fallenPlaster, peelingStrip, roomCorners, scatterPapers, stainWall } from './wear-and-decay.js';
 
 export const DINING_MODELS = ['dining_table', 'dining_chair', 'sideboard', 'wardrobe', 'place_setting', 'tureen', 'candlestick', 'chandelier'];
 
@@ -53,6 +53,14 @@ export function dressDiningRoom(group, colliders) {
   put('dining_chair', 12.3, 16.9, 0.7, { tip: Math.PI / 2, inset: 0.1 });
   stainWall(group, DAMP, 17.0, y + 2.1, room.z1 - 0.08, 'south', 1.7, 1.5);
   stainWall(group, DAMP, room.x1 - 0.08, y + 2.15, 11.4, 'east', 1.5, 1.4, true);
+  // Twenty years shut: webs in the corners and on the chandelier, letters fallen from the
+  // sideboard, plaster down by the window.
+  cobwebs(group, roomCorners(room), y + LEVELS[room.level].ceiling, 1.1);
+  cobwebs(group, [[TABLE.x + 0.35, TABLE.z + 0.2, -1, -0.4], [TABLE.x - 0.4, TABLE.z - 0.3, 1, 0.5]], y + 2.75, 0.7);
+  scatterPapers(group, { x0: 12.0, x1: 14.2, z0: 15.6, z1: 17.6 }, y, 6, 21);
+  scatterPapers(group, { x0: 15.5, x1: 17.4, z0: 10.5, z1: 12.0 }, y, 4, 23);
+  fallenPlaster(group, { x0: 16.6, x1: 17.8, z0: 16.4, z1: 17.8 }, y, 25);
+  peelingStrip(group, room.x1 - 0.08, y + 2.0, 13.2, 'east', 0.5, 1.0);
   return { settings, pulled, headChair: group.children.find((c) => c.name === 'dining_chair' && Math.abs(c.position.z - head.z) < 0.01) };
 }
 
