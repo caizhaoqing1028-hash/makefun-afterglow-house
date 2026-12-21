@@ -1,0 +1,6 @@
+[
+  { "name": "1-cover.jpg", "query": "?shot=cover" },
+  { "name": "2-plan.jpg", "query": "?shot=plan" },
+  { "name": "3-attic.jpg", "query": "?shot=attic" },
+  { "name": "4-caught.jpg", "query": "?shot=caught" }
+]

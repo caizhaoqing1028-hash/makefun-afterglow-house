@@ -36,6 +36,7 @@ import { CONSERVATORY_MODELS, conservatoryOnNight, dressConservatory, glassRefle
 import { ATTIC_MODELS, atticOnNight, dressAttic, rockTheChair, sheetedShapes } from './rooms/attic.js';
 import { CELLAR_MODELS, cellarBulb, cellarOnNight, dressCellar } from './rooms/cellar.js';
 import { PASSAGE_MODELS, dressPassages, porchLight } from './rooms/passages.js';
+import { PLAYED_SHOTS } from './shots/played-screenshots.js';
 
 const params = new URLSearchParams(location.search);
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -428,6 +429,10 @@ async function boot() {
 function stageShot(name) {
   title.show(false);
   hud.show(true);
+  if (PLAYED_SHOTS[name]) {
+    PLAYED_SHOTS[name]({ controls, torch, step, game, unlit, moth, stillOne, housePlan, startNight });
+    return;
+  }
   startNight(0);
   game.mode = 'shot';
   if (name === 'cover') {

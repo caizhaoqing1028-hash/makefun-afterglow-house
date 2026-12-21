@@ -207,6 +207,9 @@ export class TickingClocks {
         f.dialMat.map = sheetCell(f.style);
         f.dialMat.emissiveMap = f.dialMat.map;
         f.dialMat.needsUpdate = true;
+        // The painted dials have their hour and minute hands; only the seconds sweep over them.
+        f.hourHand.visible = false;
+        f.minuteHand.visible = false;
       }
     }
     // Stop the clock nearest the danger every 0.7 s while it is within seven metres; start them
