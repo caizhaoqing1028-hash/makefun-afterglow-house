@@ -22,6 +22,9 @@ The thing that lives in the house can only stand where the glow has gone out.
   in, how often you narrow the beam.
 - Father's tins of luminous paint (Q daubs a patch it cannot stand on), wardrobes to hide in,
   and the house plan (M) that shows the way to your next errand door by door.
+- What you can see is labelled as you play: each thing in sight with its rule, and the floor
+  that still glows with how many seconds until it is spent and the Unlit may stand there.
+- Caught, you see the night on the plan: your route, what still glowed, and where it reached you.
 
 ## Play
 
