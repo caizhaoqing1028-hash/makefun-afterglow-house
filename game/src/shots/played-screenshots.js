@@ -176,7 +176,12 @@ function stillShot(api) {
   stillOne.z = 5.0;
   walk(api, [[7.4, 5.4]]);
   for (let i = 0; i < 12 && api.game.mode === 'play'; i += 1) play(api, 1, { keys: ['KeyW'], toward: [stillOne.x, stillOne.z] });
-  if (api.game.mode === 'play') document.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyH' }));
+  if (api.game.mode === 'play') {
+    // Stop, and look straight at them: which of the sheets was it?
+    api.controls.yaw = Math.atan2(-(stillOne.x - api.controls.position.x), -(stillOne.z - api.controls.position.z)) - 0.12;
+    play(api, 0.2, { pitch: -0.12 });
+    document.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyH' }));
+  }
   while (api.game.mode === 'lunge') if (api.lunge.update(1 / FPS, api.camera)) api.game.afterLunge();
 }
 
