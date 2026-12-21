@@ -21,6 +21,8 @@ const CSS = `
 .endcard.withmap { justify-content: flex-start; padding-top: 7vh; }
 .endcard .nightmap { position: absolute; right: 2vw; bottom: 3vh; width: 320px; z-index: 3; padding: 10px; background: rgba(1,6,4,0.78); border: 1px solid rgba(140,255,192,0.35); }
 .endcard .nightmap canvas { position: static; inset: auto; display: block; width: 320px; height: 250px; }
+.endcard .lesson { margin-top: 18px; font-size: 17px; letter-spacing: 1px; color: #e9fff4; text-shadow: 0 0 10px #000; }
+.endcard .lesson b { color: #8cffc0; font-weight: normal; letter-spacing: 4px; margin-right: 8px; }
 .endcard .again { margin-top: 28px; font-size: 16px; letter-spacing: 5px; color: #9fd0b9; }
 `;
 
@@ -61,7 +63,7 @@ export class EndScreens {
   }
 
   /** Caught in the dark: by the Unlit where the paint had faded, or by the Still One. */
-  caught({ night, nightName, headline, line, stats, learned, figureUrl, drawNight }) {
+  caught({ night, nightName, headline, line, stats, learned, figureUrl, lesson, drawNight }) {
     this.el.innerHTML = `
       ${drawNight ? '<div class="nightmap"><canvas width="320" height="250"></canvas></div>' : ''}
       ${figureUrl ? `<img class="figure" src="${figureUrl}" alt="">` : ''}
@@ -71,6 +73,7 @@ export class EndScreens {
         <div class="line">${line}</div>
         ${this.stats(stats)}
         ${this.learnedList(learned)}
+        ${lesson ? `<div class="lesson"><b>NEXT TIME</b> ${lesson}</div>` : ''}
         <div class="again">CLICK TO TRY THE NIGHT AGAIN · IT WILL REMEMBER</div>
       </div>`;
     this.el.classList.toggle('withmap', !!drawNight);

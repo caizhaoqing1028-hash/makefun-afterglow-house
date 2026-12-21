@@ -221,9 +221,9 @@ function stats() {
 }
 
 const CAUGHT_BY = {
-  unlit: { headline: 'YOUR LIGHT HAD FADED', line: (room) => `It was standing in ${room} where the paint had gone dark.`, figure: './assets/figures/unlit-reaching.png' },
-  listener: { headline: 'IT HEARD YOU', line: (room) => `Something in ${room} had been listening for your footsteps.`, figure: './assets/figures/listener-rising.png' },
-  still: { headline: 'IT MOVED WHEN YOU DID', line: (room) => `The sheet in ${room} had followed every step you took.`, figure: './assets/figures/still-reaching.png' },
+  unlit: { headline: 'YOUR LIGHT HAD FADED', line: (room) => `It was standing in ${room} where the paint had gone dark.`, figure: './assets/figures/unlit-reaching.png', lesson: 'sweep the beam back over the way you came: it cannot stand on paint that still glows' },
+  listener: { headline: 'IT HEARD YOU', line: (room) => `Something in ${room} had been listening for your footsteps.`, figure: './assets/figures/listener-rising.png', lesson: 'hold CTRL and creep: wet floors carry every step to it' },
+  still: { headline: 'IT MOVED WHEN YOU DID', line: (room) => `The sheet in ${room} had followed every step you took.`, figure: './assets/figures/still-reaching.png', lesson: 'stand still and light each sheet in turn: the one that moved is the one' },
 };
 
 function caught(roomName, by = 'unlit') {
@@ -243,7 +243,7 @@ function showCaught(roomName, by) {
   const thing = { unlit, listener, still: stillOne }[by];
   const at = { x: player.x, z: player.z };
   const drawNight = (canvas) => housePlan.drawNight(canvas, { glow, level: player.level, at, thing: thing ? { x: thing.x, z: thing.z } : null });
-  ends.caught({ night: plan.night, nightName: plan.def.name, headline: how.headline, line: how.line(roomName.replace(/^The /, 'the ')), stats: stats(), learned: habits.list(), figureUrl: how.figure, drawNight });
+  ends.caught({ night: plan.night, nightName: plan.def.name, headline: how.headline, line: how.line(roomName.replace(/^The /, 'the ')), stats: stats(), learned: habits.list(), figureUrl: how.figure, lesson: how.lesson, drawNight });
   ends.onDismiss = () => {
     ends.hide();
     startNight(plan.night);
