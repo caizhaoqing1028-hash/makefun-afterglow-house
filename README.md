@@ -18,8 +18,8 @@ The thing that lives in the house can only stand where the glow has gone out.
 - **3 nights**: Father's notebooks; the photographs; the door.
 - **4 things in the dark**: the Unlit (stands where the light faded), the Moth (drinks the
   brightest light), the Still One (moves only when you do), the Listener (blind; it hears you).
-- **4 habits it learns**: the side you never light, the door you always use, the room you rest
-  in, how often you narrow the beam.
+- **4 habits it learns**, and uses: the side you never light (it comes from there), the door you
+  always use and the room you rest in (it waits there), how often you narrow the beam (it closes in faster).
 - Father's tins of luminous paint (Q daubs a patch it cannot stand on), wardrobes to hide in,
   and the house plan (M) that shows the way to your next errand door by door.
 - What you can see is labelled as you play: each thing in sight with its rule, and the floor
