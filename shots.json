@@ -4,8 +4,8 @@
     "query": "?shot=cover"
   },
   {
-    "name": "2-plan.jpg",
-    "query": "?shot=plan"
+    "name": "2-moth.jpg",
+    "query": "?shot=moth"
   },
   {
     "name": "3-paint.jpg",
@@ -13,6 +13,6 @@
   },
   {
     "name": "4-caught.jpg",
-    "query": "?shot=caught"
+    "query": "?shot=stillcaught"
   }
 ]

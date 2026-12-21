@@ -175,4 +175,43 @@ function stillShot(api) {
   while (api.game.mode === 'lunge') if (api.lunge.update(1 / FPS, api.camera)) api.game.afterLunge();
 }
 
-export const PLAYED_SHOTS = { plan: planShot, attic: atticShot, caught: caughtShot, paint: paintShot, still: stillShot };
+/**
+ * The Moth on the second night: you wait in the dining room with the torch on, and the brightest
+ * light in the house draws it in from the conservatory, wings open, drinking your battery.
+ */
+function mothShot(api) {
+  const { unlit, moth, listener, startNight } = api;
+  startNight(1);
+  unlit.active = false;
+  listener.active = false;
+  walk(api, [[9.0, 15.0], [12.4, 15.0], [13.2, 16.7]]);
+  api.controls.yaw = Math.atan2(-(15.5 - api.controls.position.x), -(10.0 - api.controls.position.z));
+  for (let i = 0; i < 60 && Math.hypot(moth.x - api.controls.position.x, moth.z - api.controls.position.z) > 3.2; i += 1) {
+    play(api, 0.5, { pitch: 0.08 });
+  }
+  api.controls.yaw = Math.atan2(-(moth.x - api.controls.position.x), -(moth.z - api.controls.position.z)) + 0.15;
+  play(api, 0.2, { pitch: 0.1 });
+  freeze(api);
+}
+
+/**
+ * Caught on the third night by the Still One: it came down from the attic behind you; you walk on,
+ * turn back the way you came, and walk into it.
+ */
+function stillCaughtShot(api) {
+  const { unlit, moth, listener, stillOne, startNight } = api;
+  startNight(2);
+  unlit.active = false;
+  moth.active = false;
+  listener.active = false;
+  // Half a minute of the night before it comes down: the beam kept to one side (it learns that).
+  stillOne.active = false;
+  walk(api, [[9.0, 15.0], [12.8, 15.0], [9.0, 15.0], [5.4, 15.0], [9.0, 15.0], [9.0, 9.0], [7.2, 9.0], [5.0, 8.6], [7.2, 9.0], [9.0, 9.4], [9.0, 16.4]], { side: Math.PI / 4 });
+  // Then it has come down behind you; you walk on, turn back up the hall, and walk into it.
+  stillOne.active = true;
+  walk(api, [[9.0, 17.0]]);
+  for (let i = 0; i < 20 && api.game.mode === 'play'; i += 1) play(api, 1, { keys: ['KeyW'], toward: [stillOne.x, stillOne.z] });
+  while (api.game.mode === 'lunge') if (api.lunge.update(1 / FPS, api.camera)) api.game.afterLunge();
+}
+
+export const PLAYED_SHOTS = { plan: planShot, attic: atticShot, caught: caughtShot, paint: paintShot, still: stillShot, moth: mothShot, stillcaught: stillCaughtShot };
