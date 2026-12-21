@@ -80,7 +80,8 @@ export class TrustedControls {
   }
 
   lock() {
-    if (this.dom.requestPointerLock) this.dom.requestPointerLock();
+    // Where the page may not lock the mouse (inside a frame), drag-to-look and the arrows still turn.
+    if (this.dom.requestPointerLock) Promise.resolve(this.dom.requestPointerLock()).catch(() => {});
   }
 
   placeAt(x, z, yaw, pitch = 0, floorY = this.floorY) {

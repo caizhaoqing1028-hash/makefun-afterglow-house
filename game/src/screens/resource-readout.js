@@ -23,6 +23,7 @@ const CSS = `
 .hud .mini { position: absolute; left: auto; top: auto; right: 22px; bottom: 44px; width: 210px; height: 210px; border: 1px solid rgba(140,255,192,0.5); }
 .hud .keystrip { position: absolute; right: 22px; bottom: 16px; font-size: 12px; letter-spacing: 1px; color: #8fb9a6; }
 .hud .keystrip b { color: #e9fff4; font-weight: normal; border: 1px solid #4b7a66; padding: 0 4px; margin: 0 2px; }
+@media (max-width: 1240px) { .hud .where { bottom: 40px; font-size: 15px; } .hud .mini { width: 170px; height: 170px; } .hud .learned { font-size: 22px; max-width: 70vw; white-space: normal; } }
 .hud .tag { position: absolute; padding: 3px 8px 4px 10px; border-left: 2px solid #8cffc0; background: rgba(0,0,0,0.55); font-size: 14px; letter-spacing: 1px; color: #e2fff1; white-space: nowrap; }
 .hud .tag b { color: #8cffc0; font-weight: normal; letter-spacing: 3px; }
 .hud .tag small { display: block; font-size: 12px; color: #a8cbbb; letter-spacing: 1px; }
