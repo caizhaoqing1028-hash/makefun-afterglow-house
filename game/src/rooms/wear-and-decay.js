@@ -59,62 +59,54 @@ function canvasTexture(w, h, draw) {
 }
 
 let webMaterial = null;
-/** A corner web: spokes from a hub up into the corner, a sagging spiral, broken threads hanging. */
+/** A corner web as twenty years leave it: a dusty veil, sagging strands, torn threads hanging. */
 function cobwebMaterial() {
   if (webMaterial) return webMaterial;
   const map = canvasTexture(512, 512, (g, w, h) => {
+    // Old webs are not neat: a dusty veil slung from the corner, sagging strands across it,
+    // torn threads hanging, grit caught in all of it.
     const rnd = seeded(7);
-    const hub = { x: w * 0.5, y: h * 0.3 };
-    const spokes = [];
-    for (let i = 0; i < 17; i += 1) {
-      const a = (i / 17) * Math.PI * 2 + (rnd() - 0.5) * 0.25;
-      const len = (Math.sin(a) < 0 ? 0.5 : 0.95) * w * (0.75 + rnd() * 0.25);
-      spokes.push({ a, len });
-    }
+    const corner = { x: w * 0.5, y: 0 };
+    const veil = g.createRadialGradient(corner.x, corner.y, 10, corner.x, corner.y, w * 0.62);
+    veil.addColorStop(0, 'rgba(225,228,222,0.32)');
+    veil.addColorStop(0.6, 'rgba(225,228,222,0.12)');
+    veil.addColorStop(1, 'rgba(225,228,222,0)');
+    g.fillStyle = veil;
+    g.beginPath();
+    g.moveTo(0, 0);
+    g.lineTo(w, 0);
+    g.quadraticCurveTo(w * 0.75, h * 0.5, w * 0.5, h * 0.72);
+    g.quadraticCurveTo(w * 0.25, h * 0.5, 0, 0);
+    g.fill();
     g.lineCap = 'round';
-    g.strokeStyle = 'rgba(240,244,240,0.9)';
-    g.lineWidth = 4.5;
-    for (const s of spokes) {
+    for (let i = 0; i < 70; i += 1) {
+      const ax = rnd() * w;
+      const bx = rnd() * w;
+      const ay = Math.abs(ax - corner.x) * 0.25 * rnd();
+      const by = Math.abs(bx - corner.x) * 0.25 * rnd() + rnd() * h * 0.25;
+      const sag = 30 + rnd() * 160;
+      g.strokeStyle = `rgba(232,236,230,${0.18 + rnd() * 0.4})`;
+      g.lineWidth = 1 + rnd() * 1.8;
       g.beginPath();
-      g.moveTo(hub.x, hub.y);
-      g.lineTo(hub.x + Math.cos(s.a) * s.len, hub.y + Math.sin(s.a) * s.len);
+      g.moveTo(ax, ay);
+      g.quadraticCurveTo((ax + bx) / 2 + (rnd() - 0.5) * 60, Math.max(ay, by) + sag, bx, by);
       g.stroke();
     }
-    g.lineWidth = 3.2;
-    for (let r = 14; r < 250; r += 13 + r * 0.07) {
-      g.strokeStyle = `rgba(235,240,236,${0.85 - r / 450})`;
-      for (let i = 0; i < spokes.length; i += 1) {
-        if (rnd() < 0.12) continue;
-        const a = spokes[i];
-        const b = spokes[(i + 1) % spokes.length];
-        if (r > a.len || r > b.len) continue;
-        const ax = hub.x + Math.cos(a.a) * r;
-        const ay = hub.y + Math.sin(a.a) * r;
-        const bx = hub.x + Math.cos(b.a) * r;
-        const by = hub.y + Math.sin(b.a) * r;
-        const mid = (a.a + b.a) / 2 + (b.a < a.a ? Math.PI : 0);
-        g.beginPath();
-        g.moveTo(ax, ay);
-        g.quadraticCurveTo(hub.x + Math.cos(mid) * r * 0.86, hub.y + Math.sin(mid) * r * 0.86 + 4, bx, by);
-        g.stroke();
-      }
-    }
-    // Torn threads hanging down, and a little dust caught in them.
-    for (let i = 0; i < 9; i += 1) {
-      const x = w * (0.2 + rnd() * 0.6);
-      const y = h * (0.3 + rnd() * 0.3);
-      g.strokeStyle = 'rgba(225,230,226,0.7)';
-      g.lineWidth = 2.6;
+    for (let i = 0; i < 14; i += 1) {
+      const x = w * (0.15 + rnd() * 0.7);
+      const y = h * (0.1 + rnd() * 0.35);
+      g.strokeStyle = `rgba(225,230,226,${0.3 + rnd() * 0.35})`;
+      g.lineWidth = 1.2 + rnd();
       g.beginPath();
       g.moveTo(x, y);
-      g.quadraticCurveTo(x + (rnd() - 0.5) * 30, y + 60, x + (rnd() - 0.5) * 20, y + 80 + rnd() * 120);
+      g.quadraticCurveTo(x + (rnd() - 0.5) * 40, y + 80, x + (rnd() - 0.5) * 30, y + 100 + rnd() * 180);
       g.stroke();
     }
-    for (let i = 0; i < 140; i += 1) {
-      g.fillStyle = `rgba(200,205,200,${0.15 + rnd() * 0.3})`;
-      const a = rnd() * Math.PI * 2;
-      const r = rnd() * 200;
-      g.fillRect(hub.x + Math.cos(a) * r, hub.y + Math.sin(a) * r, 3, 3);
+    for (let i = 0; i < 260; i += 1) {
+      g.fillStyle = `rgba(190,192,186,${0.2 + rnd() * 0.4})`;
+      const x = rnd() * w;
+      const y = rnd() * h * 0.6 * (1 - Math.abs(x - corner.x) / w);
+      g.fillRect(x, y, 1 + rnd() * 2.5, 1 + rnd() * 2.5);
     }
   });
   webMaterial = new THREE.MeshStandardMaterial({ map, transparent: true, alphaTest: 0.02, depthWrite: false, side: THREE.DoubleSide, roughness: 0.6, metalness: 0 });

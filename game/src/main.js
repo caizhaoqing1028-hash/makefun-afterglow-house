@@ -23,6 +23,7 @@ import { EndScreens } from './screens/death-or-escape-screen.js';
 import { TitleScreen } from './screens/title-screen.js';
 import { HouseSound } from './sound/spatial-sound.js';
 import { DustInTheBeam } from './rules/dust-hangs-in-the-beam.js';
+import { cobwebs, roomCorners, scatterPapers } from './rooms/wear-and-decay.js';
 import { buildRooms } from './house/build-rooms.js';
 import { LEVELS, ROOMS, STAIRS, roomAt } from './house/house-plan.js';
 import * as PLAN_DRAWING from './house/plan-of-the-house.js';
@@ -473,6 +474,13 @@ async function boot() {
     ...SHOP_MODELS, ...PARLOUR_MODELS, ...DINING_MODELS, ...DARKROOM_MODELS, ...CONSERVATORY_MODELS, ...ATTIC_MODELS, ...CELLAR_MODELS, ...PASSAGE_MODELS, ...UNDER_MODELS, ...UPSTAIRS_MODELS, ...GARDEN_MODELS,
   ])]);
   const groupOf = (id) => house.roomGroups.get(id);
+  // Every other room shut up as long: webs in its top corners, a few pages on its floor.
+  ROOMS.forEach((room, i) => {
+    if (room.outdoor || room.roof === 'pitched' || ['nursery', 'dining'].includes(room.id)) return;
+    const lv = LEVELS[room.level];
+    cobwebs(groupOf(room.id), roomCorners(room), lv.floor + lv.ceiling, 0.9);
+    scatterPapers(groupOf(room.id), { x0: room.x0 + 0.6, x1: room.x1 - 0.6, z0: room.z0 + 0.6, z1: room.z1 - 0.6 }, lv.floor, 3, 101 + i * 7);
+  });
   const r = game.rooms;
   r.nursery = dressNursery(groupOf('nursery'), colliders);
   r.shop = dressClockShop(groupOf('shop'), colliders, sound);
