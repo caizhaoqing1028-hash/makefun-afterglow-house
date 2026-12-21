@@ -103,16 +103,24 @@ function atticShot(api) {
   if (words) words.style.transition = 'none';
 }
 
-/** Caught on the first night: the beam kept right, then the torch off in the dining room. */
+/**
+ * Caught on the second night: the beam kept to one side upstairs-to-downstairs (it learns that),
+ * then down through the shop's trapdoor and a run across the wet cellar floor toward the well.
+ * The Listener hears every splash.
+ */
 function caughtShot(api) {
-  const { unlit, torch, startNight } = api;
-  startNight(0);
+  const { unlit, moth, startNight } = api;
+  startNight(1);
   unlit.active = false;
-  walk(api, [[9.0, 13.5], [8.4, 15.0], [12.5, 15.0], [16.5, 16.6], [16.6, 11.2], [12.4, 11.0], [12.0, 16.8], [16.0, 16.8]], { side: Math.PI / 4 });
-  unlit.active = true;
-  unlit.appearAt(9.0, 9.0, 'ground');
-  torch.on = false;
-  play(api, 90, { pitch: -0.1 });
+  moth.active = false;
+  walk(api, [[9.0, 13.5], [8.4, 15.0], [5.6, 15.0], [3.4, 13.2], [2.2, 16.4]], { side: Math.PI / 4 });
+  for (let lap = 0; lap < 3; lap += 1) walk(api, [[2.6, 13.6], [5.4, 13.3], [3.0, 16.6]], { side: Math.PI / 4 });
+  walk(api, [[1.5, 16.6]]);
+  take(api);
+  walk(api, [[3.0, 13.2], [7.6, 15.2], [9.6, 15.2]]);
+  api.controls.keys = new Set(['KeyW', 'ShiftLeft']);
+  play(api, 12, { keys: ['KeyW', 'ShiftLeft'], toward: [11.4, 14.9] });
+  play(api, 12, { pitch: -0.05 });
 }
 
 export const PLAYED_SHOTS = { plan: planShot, attic: atticShot, caught: caughtShot };

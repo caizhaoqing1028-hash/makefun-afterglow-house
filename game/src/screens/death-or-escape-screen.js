@@ -9,7 +9,8 @@ const CSS = `
 .endcard.outside { background: linear-gradient(90deg, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.7) 40%, rgba(0,0,0,0.15) 75%), #000 url(./assets/pictures/house-night.jpg) right center / cover; align-items: flex-start; text-align: left; }
 .endcard.outside .text { margin-left: 6vw; max-width: 46vw; }
 .endcard.outside .stats { justify-content: flex-start; }
-.endcard .figure { position: absolute; left: 50%; bottom: -4%; height: 104%; transform: translateX(-50%); opacity: 0.9; filter: drop-shadow(0 0 30px rgba(140,255,192,0.25)); }
+.endcard .figure { position: absolute; left: 50%; bottom: -4%; height: 104%; transform: translateX(-50%); opacity: 0.9; filter: brightness(0.62) drop-shadow(0 0 30px rgba(140,255,192,0.25)); }
+.endcard .text { background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.45) 55%, rgba(0,0,0,0) 75%); padding: 26px 60px; }
 .endcard .text { position: relative; z-index: 2; max-width: 980px; padding: 0 40px; }
 .endcard .kicker { font-size: 18px; letter-spacing: 8px; color: #8cffc0; }
 .endcard h1 { font-size: 64px; letter-spacing: 6px; margin: 10px 0 8px; font-weight: normal; text-shadow: 0 0 18px #000; }
@@ -47,7 +48,7 @@ export class EndScreens {
       <div><b>${s.time}</b>SURVIVED</div>
       <div><b>${s.battery}</b>BATTERY USED</div>
       <div><b>${s.painted}</b>M² OF PAINT LIT</div>
-      <div><b>${s.rooms}/8</b>ROOMS ENTERED</div>
+      <div><b>${s.rooms}/${s.roomsInAll}</b>ROOMS ENTERED</div>
     </div>`;
   }
 

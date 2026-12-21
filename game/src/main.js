@@ -209,7 +209,8 @@ function stats() {
     time: `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`,
     battery: `${Math.round((game.batteryUsed + 1 - torch.charge) * 100)}%`,
     painted: Math.round(glow.totalPainted * CELL * CELL * 0.35),
-    rooms: [...game.entered].filter((id) => id !== 'hall' && id !== 'entry').length,
+    rooms: [...game.entered].filter((id) => ROOMS.find((r) => r.id === id)?.counted).length,
+    roomsInAll: ROOMS.filter((r) => r.counted).length,
   };
 }
 
