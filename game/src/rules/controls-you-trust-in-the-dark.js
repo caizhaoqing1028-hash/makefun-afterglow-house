@@ -9,6 +9,7 @@ const WALK = 1.55;
 const HURRY = 3.1;
 const CREEP = 0.7;
 const EASE = 9;
+const TURN_RATE = 2.2;
 
 /** Pushes the circle (x, z, r) out of every segment it overlaps; returns the new position. */
 export function slideOutOfWalls(x, z, r, segments) {
@@ -64,8 +65,10 @@ export class TrustedControls {
     document.addEventListener('keyup', (e) => this.keys.delete(e.code));
     window.addEventListener('blur', () => this.keys.clear());
     document.addEventListener('mousemove', (e) => {
-      if (!this.enabled || document.pointerLockElement !== this.dom) return;
-      this.turn(e.movementX * this.sensitivity, e.movementY * this.sensitivity);
+      if (!this.enabled) return;
+      // With the pointer captured the mouse turns the head; where the browser refuses to
+      // capture it, dragging with the left button does the same.
+      if (document.pointerLockElement === this.dom || (e.buttons & 1)) this.turn(e.movementX * this.sensitivity, e.movementY * this.sensitivity);
     });
   }
 
@@ -96,8 +99,8 @@ export class TrustedControls {
     let s = 0;
     if (k.has('KeyW') || k.has('ArrowUp')) f += 1;
     if (k.has('KeyS') || k.has('ArrowDown')) f -= 1;
-    if (k.has('KeyD') || k.has('ArrowRight')) s += 1;
-    if (k.has('KeyA') || k.has('ArrowLeft')) s -= 1;
+    if (k.has('KeyD')) s += 1;
+    if (k.has('KeyA')) s -= 1;
     const len = Math.hypot(f, s) || 1;
     return { f: f / len, s: s / len, any: f !== 0 || s !== 0 };
   }
@@ -108,6 +111,9 @@ export class TrustedControls {
       this.apply(dt);
       return;
     }
+    // The arrow keys turn the head too, for a trackpad or a browser that will not lend the mouse.
+    const turnKeys = (this.keys.has('ArrowLeft') ? 1 : 0) - (this.keys.has('ArrowRight') ? 1 : 0);
+    if (turnKeys) this.turn(-turnKeys * TURN_RATE * dt, 0);
     const w = this.wish();
     this.pace = this.keys.has('ShiftLeft') || this.keys.has('ShiftRight') ? 'hurry' : this.keys.has('ControlLeft') || this.keys.has('KeyC') ? 'creep' : 'walk';
     const speed = this.pace === 'hurry' ? HURRY : this.pace === 'creep' ? CREEP : WALK;
